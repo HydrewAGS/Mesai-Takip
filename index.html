@@ -785,6 +785,12 @@
     transform: translateY(-50%); color: var(--muted); pointer-events: none;
   }
   .form-textarea { resize: vertical; min-height: 64px; }
+  .izin-tip-btn {
+    padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); font-size: .85rem; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+  }
+  .izin-tip-btn.active { background: var(--amber); border-color: var(--amber); color: #0B1929; }
 
 
   /* ── DALGA ANİMASYONU ── */
@@ -866,7 +872,7 @@
   }
 
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head>
 <body>
 
@@ -1332,8 +1338,20 @@
           <input type="date" id="modal-date" class="form-input">
         </div>
 
+        <!-- İzin Süresi Tipi (sadece izin kayıtlarında görünür) -->
+        <div class="form-group" id="izin-sure-tipi-group" style="display:none;">
+          <label class="form-label">İzin Süresi</label>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="izin-tip-gunluk" class="izin-tip-btn" onclick="selectIzinSureTipi('gunluk')" style="flex:1;">📅 Günlük</button>
+            <button type="button" id="izin-tip-saatlik" class="izin-tip-btn" onclick="selectIzinSureTipi('saatlik')" style="flex:1;">🕐 Saatlik</button>
+          </div>
+          <div id="izin-gunluk-info" style="font-size:.76rem; color:var(--muted); margin-top:2px;">
+            O günün haftalık programdaki mesai süresi kadar hesaba katılır.
+          </div>
+        </div>
+
         <!-- Saat Aralığı -->
-        <div class="form-row">
+        <div class="form-row" id="modal-saat-row">
           <div class="form-group">
             <label class="form-label">Başlangıç Saati</label>
             <input type="time" id="modal-start" class="form-input">
@@ -1641,12 +1659,19 @@
             <div class="s-value" id="range-total-break" style="color:var(--green);">--</div>
           </div>
           <div class="summary-card red" style="text-align:center;">
-            <div class="s-label">Net Çalışma</div>
+            <div class="s-label">Net (İzin Dahil)</div>
             <div class="s-value" id="range-total-net">--</div>
           </div>
           <div class="summary-card" style="text-align:center;">
             <div class="s-label">Görev Süresi</div>
             <div class="s-value" id="range-total-gorev" style="color:#6DA4E0;">--</div>
+          </div>
+        </div>
+        <!-- İzin toplamı (varsa) -->
+        <div id="range-izin-section" style="display:none; margin-top:.6rem;">
+          <div class="summary-card" style="text-align:center; border-color:rgba(91,188,255,.35); background:rgba(91,188,255,.07);">
+            <div class="s-label" style="color:#5bbcff;">🏖️ İzin Süresi</div>
+            <div class="s-value" id="range-total-izin" style="color:#5bbcff;">--</div>
           </div>
         </div>
         <!-- Hedef ve fark karşılaştırması -->
@@ -1663,6 +1688,14 @@
           </div>
         </div>
         <div id="range-day-count" style="text-align:center; font-size:.8rem; color:var(--muted); margin-top:.75rem;"></div>
+
+        <button id="range-export-btn" onclick="exportRangeReportExcel()" style="
+          display:none; width:100%; margin-top:1rem;
+          background:#1F3864; border:1px solid #1F3864;
+          color:#fff; border-radius:10px; padding:11px;
+          cursor:pointer; font-size:.9rem; font-weight:700;
+          text-align:center; transition:all .15s;
+        ">📥 Excel'e Aktar</button>
       </div>
     </div>
 
@@ -3324,6 +3357,28 @@ var MESAI_TURLERI = [
 ];
 
 var trackingModalMode = 'izin';
+var izinSureTipi = 'gunluk'; // 'gunluk' | 'saatlik' — sadece izin kayıtlarında kullanılır
+
+function selectIzinSureTipi(tip) {
+  izinSureTipi = tip;
+  var gunlukBtn  = document.getElementById('izin-tip-gunluk');
+  var saatlikBtn = document.getElementById('izin-tip-saatlik');
+  var saatRow    = document.getElementById('modal-saat-row');
+  var gunlukInfo = document.getElementById('izin-gunluk-info');
+  if (tip === 'saatlik') {
+    if (gunlukBtn)  gunlukBtn.classList.remove('active');
+    if (saatlikBtn) saatlikBtn.classList.add('active');
+    if (saatRow)    saatRow.style.display = 'grid';
+    if (gunlukInfo) gunlukInfo.style.display = 'none';
+  } else {
+    if (gunlukBtn)  gunlukBtn.classList.add('active');
+    if (saatlikBtn) saatlikBtn.classList.remove('active');
+    if (saatRow)    saatRow.style.display = 'none';
+    if (gunlukInfo) gunlukInfo.style.display = 'block';
+    document.getElementById('modal-start').value = '';
+    document.getElementById('modal-end').value   = '';
+  }
+}
 
 function loadTrackingData() {
   var izinData  = JSON.parse(localStorage.getItem('mesai_izin_records')  || '[]');
@@ -3388,6 +3443,17 @@ function openTrackingModal(mode) {
   document.getElementById('modal-end').value   = '';
   document.getElementById('modal-note').value  = '';
   document.getElementById('tracking-save-btn').textContent = 'Kaydet';
+
+  var izinTipGroup = document.getElementById('izin-sure-tipi-group');
+  var saatRow       = document.getElementById('modal-saat-row');
+  if (mode === 'izin') {
+    izinTipGroup.style.display = 'flex';
+    selectIzinSureTipi('gunluk');
+  } else {
+    izinTipGroup.style.display = 'none';
+    saatRow.style.display = 'grid';
+  }
+
   modal.classList.add('open');
 }
 
@@ -3413,10 +3479,26 @@ function editTrackingEntry(mode, idx) {
   select.innerHTML = opts;
 
   document.getElementById('modal-date').value  = item.date  || '';
-  document.getElementById('modal-start').value = item.start || '';
-  document.getElementById('modal-end').value   = item.end   || '';
   document.getElementById('modal-note').value  = item.note  || '';
   document.getElementById('tracking-save-btn').textContent = '💾 Güncelle';
+
+  var izinTipGroup = document.getElementById('izin-sure-tipi-group');
+  var saatRow       = document.getElementById('modal-saat-row');
+  if (mode === 'izin') {
+    izinTipGroup.style.display = 'flex';
+    var hadSaat = !!(item.start && item.end);
+    selectIzinSureTipi(hadSaat ? 'saatlik' : 'gunluk');
+    if (hadSaat) {
+      document.getElementById('modal-start').value = item.start;
+      document.getElementById('modal-end').value   = item.end;
+    }
+  } else {
+    izinTipGroup.style.display = 'none';
+    saatRow.style.display = 'grid';
+    document.getElementById('modal-start').value = item.start || '';
+    document.getElementById('modal-end').value   = item.end   || '';
+  }
+
   modal.classList.add('open');
 }
 
@@ -3436,6 +3518,13 @@ function saveTrackingEntry() {
   var end   = document.getElementById('modal-end').value;
   var note  = document.getElementById('modal-note').value.trim();
   if (!date) { alert('Lütfen tarih seçin.'); return; }
+  if (trackingModalMode === 'izin') {
+    if (izinSureTipi === 'saatlik') {
+      if (!start || !end) { alert('Lütfen başlangıç ve bitiş saatini girin.'); return; }
+    } else {
+      start = ''; end = ''; // günlük izin: saat aralığı yok, hesaplama o günün mesai süresi kadar yapılır
+    }
+  }
   var entry = { type: type, date: date, start: start, end: end, note: note };
   var key   = (trackingModalMode === 'izin') ? 'mesai_izin_records' : 'mesai_extra_records';
   var data  = JSON.parse(localStorage.getItem(key) || '[]');
@@ -3518,56 +3607,109 @@ window.addEventListener('resize', function() {
   }
 });
 
-// ── EXCEL EXPORT (TÜM VERİLER) ──
-function exportAllExcel() {
+// ── EXCEL RAPOR STİLLERİ (PAYLAŞILAN — tüm Excel export'ları aynı kurumsal kimliği kullanır) ──
+var XLS_CLR_HEADER      = 'FF1F3864'; // koyu lacivert — başlık satırları
+var XLS_CLR_HEADER_TEXT = 'FFFFFFFF';
+var XLS_CLR_ACCENT      = 'FF2E5C8A'; // vurgu — alt başlıklar, toplam çizgisi
+var XLS_CLR_ROW_EVEN    = 'FFEEF2F8'; // açık gri-mavi zebra
+var XLS_CLR_ROW_ODD     = 'FFFFFFFF';
+var XLS_CLR_BORDER      = 'FFD3DCE8';
+var XLS_CLR_TEXT        = 'FF1F2937';
+var XLS_CLR_MUTED       = 'FF6B7280';
+var XLS_CLR_TOTAL_FILL  = 'FFDCE6F2';
+var XLS_CLR_SEP         = 'FFC3D0E0';
+var XLS_FONT_NAME       = 'Calibri';
+
+function xlsFmtDkStr(dk) {
+  dk = Math.round(dk || 0);
+  if (dk <= 0) return '0dk';
+  var s = Math.floor(dk / 60), d = dk % 60;
+  return (s > 0 ? s + 's ' : '') + d + 'dk';
+}
+
+function xlsStyleHeaderRow(row, colCount) {
+  for (var c = 1; c <= colCount; c++) {
+    var cell = row.getCell(c);
+    cell.font      = { bold: true, color: { argb: XLS_CLR_HEADER_TEXT }, name: XLS_FONT_NAME, size: 11 };
+    cell.fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: XLS_CLR_HEADER } };
+    cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+    cell.border    = { bottom: { style: 'medium', color: { argb: XLS_CLR_HEADER } } };
+  }
+  row.height = 20;
+}
+function xlsStyleDataRow(row, colCount, rowIdx) {
+  var fill = (rowIdx % 2 === 0) ? XLS_CLR_ROW_EVEN : XLS_CLR_ROW_ODD;
+  for (var c = 1; c <= colCount; c++) {
+    var cell = row.getCell(c);
+    cell.font      = { name: XLS_FONT_NAME, size: 10, color: { argb: XLS_CLR_TEXT } };
+    cell.fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: fill } };
+    cell.alignment = { vertical: 'middle' };
+    cell.border    = {
+      top: { style: 'hair', color: { argb: XLS_CLR_BORDER } }, bottom: { style: 'hair', color: { argb: XLS_CLR_BORDER } },
+      left: { style: 'hair', color: { argb: XLS_CLR_BORDER } }, right: { style: 'hair', color: { argb: XLS_CLR_BORDER } }
+    };
+  }
+  row.height = 18;
+}
+function xlsStyleTotalRow(row, colCount) {
+  for (var c = 1; c <= colCount; c++) {
+    var cell = row.getCell(c);
+    cell.font      = { bold: true, name: XLS_FONT_NAME, size: 10, color: { argb: XLS_CLR_TEXT } };
+    cell.fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: XLS_CLR_TOTAL_FILL } };
+    cell.alignment = { vertical: 'middle' };
+    cell.border    = { top: { style: 'medium', color: { argb: XLS_CLR_ACCENT } } };
+  }
+  row.height = 20;
+}
+// Başlık + zebra veri + opsiyonel toplam satırı + otomatik filtre + donmuş başlık satırı
+function xlsBuildTableSheet(wb, sheetName, headers, dataRows, colWidths, totalRow) {
+  var ws = wb.addWorksheet(sheetName, { views: [{ state: 'frozen', ySplit: 1 }] });
+  ws.columns = colWidths.map(function(w){ return { width: w }; });
+  xlsStyleHeaderRow(ws.addRow(headers), headers.length);
+  for (var i = 0; i < dataRows.length; i++) {
+    xlsStyleDataRow(ws.addRow(dataRows[i]), headers.length, i);
+  }
+  if (totalRow) xlsStyleTotalRow(ws.addRow(totalRow), headers.length);
+  ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: headers.length } };
+  return ws;
+}
+// Excel dosyasını tarayıcıda indir (workbook -> buffer -> Blob -> anchor)
+async function xlsDownload(wb, filename) {
+  var buffer = await wb.xlsx.writeBuffer();
+  var blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href     = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ── EXCEL EXPORT (TÜM VERİLER) — Kurumsal rapor formatı (ExcelJS) ──
+async function exportAllExcel() {
   document.getElementById('settings-panel').style.display = 'none';
 
-  // Renk sabitleri (ARGB hex, openpyxl formatında)
-  var CLR_HEADER_WORK  = 'FF1A3A5C'; // koyu mavi
-  var CLR_HEADER_BREAK = 'FF2A1F00'; // koyu amber
-  var CLR_HEADER_IZIN  = 'FF1A3A5C';
-  var CLR_HEADER_MESAI = 'FF2A1F00';
-  var CLR_TEXT_LIGHT   = 'FFFFFFFF';
-  var CLR_ROW_EVEN     = 'FF0F2030';
-  var CLR_ROW_ODD      = 'FF0B1929';
-  var CLR_BORDER       = 'FF1E3A54';
+  var CLR_HEADER      = XLS_CLR_HEADER, CLR_HEADER_TEXT = XLS_CLR_HEADER_TEXT, CLR_ACCENT = XLS_CLR_ACCENT,
+      CLR_ROW_EVEN    = XLS_CLR_ROW_EVEN, CLR_ROW_ODD = XLS_CLR_ROW_ODD, CLR_BORDER = XLS_CLR_BORDER,
+      CLR_TEXT        = XLS_CLR_TEXT, CLR_MUTED = XLS_CLR_MUTED, CLR_TOTAL_FILL = XLS_CLR_TOTAL_FILL,
+      CLR_SEP         = XLS_CLR_SEP, FONT_NAME = XLS_FONT_NAME;
+  var fmtDkStr        = xlsFmtDkStr;
+  var styleHeaderRow  = xlsStyleHeaderRow;
+  var styleDataRow    = xlsStyleDataRow;
+  var styleTotalRow   = xlsStyleTotalRow;
+  var buildTableSheet = xlsBuildTableSheet;
 
-  var wb = XLSX.utils.book_new();
+  var wb = new ExcelJS.Workbook();
+  wb.creator = 'Lüfer Mesai Takip';
+  wb.created = new Date();
 
-  // ── YARDIMCI: stil uygula ──
-  function applyStyles(ws, headers, dataRows) {
-    // Başlık satırı
-    for (var c = 0; c < headers.length; c++) {
-      var cellAddr = XLSX.utils.encode_cell({r:0, c:c});
-      if (!ws[cellAddr]) continue;
-      ws[cellAddr].s = {
-        font:      { bold: true, color: { rgb: 'FFFFFFFF' }, name: 'Arial', sz: 10 },
-        fill:      { fgColor: { rgb: 'FF1A3A5C' }, patternType: 'solid' },
-        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
-        border:    { bottom: { style: 'thin', color: { rgb: CLR_BORDER } } }
-      };
-    }
-    // Veri satırları
-    for (var r = 0; r < dataRows.length; r++) {
-      var fill = (r % 2 === 0) ? CLR_ROW_EVEN : CLR_ROW_ODD;
-      for (var c2 = 0; c2 < headers.length; c2++) {
-        var addr = XLSX.utils.encode_cell({r: r+1, c: c2});
-        if (!ws[addr]) ws[addr] = { v: '', t: 's' };
-        ws[addr].s = {
-          font:      { name: 'Arial', sz: 10, color: { rgb: 'FFD0E8FF' } },
-          fill:      { fgColor: { rgb: fill }, patternType: 'solid' },
-          alignment: { vertical: 'center' },
-          border: {
-            top:    { style: 'hair', color: { rgb: CLR_BORDER } },
-            bottom: { style: 'hair', color: { rgb: CLR_BORDER } }
-          }
-        };
-      }
-    }
-  }
+  // ── VERİLERİ YÜKLE ──
+  var allRecs  = JSON.parse(localStorage.getItem('mesai_records')       || '[]');
+  var izinRaw  = JSON.parse(localStorage.getItem('mesai_izin_records')  || '[]');
+  var mesaiRaw = JSON.parse(localStorage.getItem('mesai_extra_records') || '[]');
 
-  // ─── SAYFA 1: İŞ KAYITLARI (Günlük özet) ───
-  var allRecs = JSON.parse(localStorage.getItem('mesai_records') || '[]');
   // Tarihe göre grupla
   var dayMap = {};
   for (var ri = 0; ri < allRecs.length; ri++) {
@@ -3576,8 +3718,11 @@ function exportAllExcel() {
     if (!dayMap[rec.date]) dayMap[rec.date] = [];
     dayMap[rec.date].push(rec);
   }
-  var workRows = [];
   var dateKeys = Object.keys(dayMap).sort().reverse();
+
+  // ─── Günlük özet satırları + genel toplamlar (Özet sayfası için de kullanılır) ───
+  var workRows = [];
+  var grandNetDk = 0, grandMolaDk = 0, grandGorevDk = 0, workDayCount = 0;
   for (var di = 0; di < dateKeys.length; di++) {
     var d = dateKeys[di];
     var dayRecs = dayMap[d].slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
@@ -3585,40 +3730,145 @@ function exportAllExcel() {
     var cikislar  = dayRecs.filter(function(r){ return r.type === 'cikis'; });
     var molaBas   = dayRecs.filter(function(r){ return r.type === 'mola-bas'; });
     var molaBit   = dayRecs.filter(function(r){ return r.type === 'mola-bit'; });
+    var gorevBas0 = dayRecs.filter(function(r){ return r.type === 'gorev-bas'; });
+    var gorevBit0 = dayRecs.filter(function(r){ return r.type === 'gorev-bit'; });
     var girisTime = girisler.length  ? girisler[0].time  : '';
     var cikisTime = cikislar.length  ? cikislar[cikislar.length-1].time  : '';
-    // Toplam mola süresi (dakika)
+
     var totalMolaDk = 0;
     for (var mi = 0; mi < Math.min(molaBas.length, molaBit.length); mi++) {
       var bs = molaBas[mi].ts, be = molaBit[mi].ts;
       if (bs && be && be > bs) totalMolaDk += Math.round((be - bs) / 60000);
     }
-    // Toplam çalışma süresi
+    var totalGorevDk0 = 0;
+    for (var gi0 = 0; gi0 < Math.min(gorevBas0.length, gorevBit0.length); gi0++) {
+      var gbs = gorevBas0[gi0].ts, gbe = gorevBit0[gi0].ts;
+      if (gbs && gbe && gbe > gbs) totalGorevDk0 += Math.round((gbe - gbs) / 60000);
+    }
+
     var totalCalisDk = '';
+    var netDkNum = 0;
     if (girisler.length && cikislar.length) {
       var gTs = girisler[0].ts, cTs = cikislar[cikislar.length-1].ts;
       if (gTs && cTs && cTs > gTs) {
-        var net = Math.round((cTs - gTs) / 60000) - totalMolaDk;
-        totalCalisDk = Math.floor(net/60) + 's ' + (net%60) + 'dk';
+        netDkNum = Math.round((cTs - gTs) / 60000) - totalMolaDk;
+        totalCalisDk = fmtDkStr(netDkNum);
       }
     }
-    var molaStr = totalMolaDk > 0 ? Math.floor(totalMolaDk/60) + 's ' + (totalMolaDk%60) + 'dk' : '';
-    // Günlük tüm olayları da tek satırda listele
+    if (girisler.length) workDayCount++;
+    grandNetDk   += Math.max(0, netDkNum);
+    grandMolaDk  += totalMolaDk;
+    grandGorevDk += totalGorevDk0;
+
+    var molaStr = totalMolaDk > 0 ? fmtDkStr(totalMolaDk) : '';
     var olaylar = dayRecs.map(function(r){
       var lbl = {giris:'Giriş',cikis:'Çıkış','mola-bas':'Mola Başlangıç','mola-bit':'Mola Bitiş','gorev-bas':'Göreve Çıkış','gorev-bit':'Görevden Dönüş'}[r.type]||r.type;
       return lbl + ' ' + (r.time||'');
     }).join(' | ');
     workRows.push([d, girisTime, cikisTime, totalCalisDk, molaStr, molaBas.length, olaylar]);
   }
-  var workHeaders = ['Tarih', 'İşe Giriş', 'İşten Çıkış', 'Net Çalışma', 'Toplam Mola', 'Mola Sayısı', 'Günlük Hareketler'];
-  var wsWork = XLSX.utils.aoa_to_sheet([workHeaders].concat(workRows));
-  wsWork['!cols'] = [{wch:14},{wch:12},{wch:12},{wch:14},{wch:13},{wch:13},{wch:50}];
-  wsWork['!rows'] = [{hpt:20}];
-  for (var i = 1; i <= workRows.length; i++) { wsWork['!rows'].push({hpt:18}); }
-  applyStyles(wsWork, workHeaders, workRows);
-  XLSX.utils.book_append_sheet(wb, wsWork, 'İş Kayıtları');
 
-  // ─── SAYFA 2: HAREKET DETAYLARI ───
+  // İzin toplamları
+  var izinGunSayisi = izinRaw.length;
+  var izinSureDk = 0;
+  for (var izS = 0; izS < izinRaw.length; izS++) {
+    var izr = izinRaw[izS];
+    if (izr.start && izr.end) {
+      var izs = targetToMinutes(izr.start), ize = targetToMinutes(izr.end);
+      if (izs != null && ize != null && ize > izs) izinSureDk += (ize - izs);
+    }
+  }
+
+  // Ekstra mesai toplamları (gece yarısını geçen aralıklar için +24 saat düzeltmesi)
+  var mesaiKayitSayisi = mesaiRaw.length;
+  var mesaiSureDk = 0;
+  for (var msS = 0; msS < mesaiRaw.length; msS++) {
+    var msr = mesaiRaw[msS];
+    if (msr.start && msr.end) {
+      var mss = targetToMinutes(msr.start), mse = targetToMinutes(msr.end);
+      if (mss != null && mse != null) {
+        var diff = mse - mss;
+        if (diff < 0) diff += 24 * 60;
+        mesaiSureDk += diff;
+      }
+    }
+  }
+
+  // ═══════════════════════════════════════════════
+  // SAYFA 0: ÖZET (KAPAK SAYFASI)
+  // ═══════════════════════════════════════════════
+  var now = new Date();
+  var olusturmaTarihi = pad(now.getDate()) + '.' + pad(now.getMonth()+1) + '.' + now.getFullYear()
+    + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+  var ilkTarih = dateKeys.length ? dateKeys[dateKeys.length-1] : null;
+  var sonTarih = dateKeys.length ? dateKeys[0] : null;
+
+  var wsSummary = wb.addWorksheet('Özet');
+  wsSummary.columns = [{ width: 34 }, { width: 26 }];
+
+  wsSummary.mergeCells('A1:B1');
+  var titleCell = wsSummary.getCell('A1');
+  titleCell.value = 'LÜFER MESAİ TAKİP — GENEL RAPOR';
+  titleCell.font = { bold: true, size: 15, color: { argb: CLR_HEADER_TEXT }, name: FONT_NAME };
+  titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: CLR_HEADER } };
+  titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+  wsSummary.getRow(1).height = 28;
+
+  function summaryInfoRow(rowIdx, label, val) {
+    var row = wsSummary.getRow(rowIdx);
+    row.getCell(1).value = label;
+    row.getCell(2).value = val;
+    row.getCell(1).font = { bold: true, name: FONT_NAME, size: 10, color: { argb: CLR_MUTED } };
+    row.getCell(2).font = { name: FONT_NAME, size: 10, color: { argb: CLR_TEXT } };
+    row.height = 18;
+  }
+  summaryInfoRow(2, 'Oluşturma Tarihi', olusturmaTarihi);
+  summaryInfoRow(3, 'Rapor Aralığı', ilkTarih ? (ilkTarih + '  –  ' + sonTarih) : 'Kayıt bulunamadı');
+  wsSummary.getRow(4).height = 8;
+
+  wsSummary.mergeCells('A5:B5');
+  var subHeadCell = wsSummary.getCell('A5');
+  subHeadCell.value = 'GENEL TOPLAMLAR';
+  subHeadCell.font = { bold: true, size: 11, color: { argb: CLR_HEADER_TEXT }, name: FONT_NAME };
+  subHeadCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: CLR_ACCENT } };
+  subHeadCell.alignment = { horizontal: 'left', vertical: 'middle' };
+  wsSummary.getRow(5).height = 22;
+
+  var metrics = [
+    ['Toplam Çalışma Günü', workDayCount],
+    ['Toplam Net Çalışma Süresi', fmtDkStr(grandNetDk)],
+    ['Toplam Mola Süresi', fmtDkStr(grandMolaDk)],
+    ['Toplam Görev Süresi', fmtDkStr(grandGorevDk)],
+    ['Toplam İzin Kaydı', izinGunSayisi],
+    ['Toplam İzin Süresi (saat belirtilenler)', izinSureDk > 0 ? fmtDkStr(izinSureDk) : '-'],
+    ['Toplam Ekstra Mesai Kaydı', mesaiKayitSayisi],
+    ['Toplam Ekstra Mesai Süresi', mesaiSureDk > 0 ? fmtDkStr(mesaiSureDk) : '-']
+  ];
+  for (var mi3 = 0; mi3 < metrics.length; mi3++) {
+    var row2 = wsSummary.getRow(6 + mi3);
+    var fillS = (mi3 % 2 === 0) ? CLR_ROW_EVEN : CLR_ROW_ODD;
+    row2.getCell(1).value = metrics[mi3][0];
+    row2.getCell(2).value = metrics[mi3][1];
+    row2.getCell(1).font      = { name: FONT_NAME, size: 10, color: { argb: CLR_TEXT } };
+    row2.getCell(1).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillS } };
+    row2.getCell(1).border    = { bottom: { style: 'hair', color: { argb: CLR_BORDER } } };
+    row2.getCell(2).font      = { bold: true, name: FONT_NAME, size: 10, color: { argb: CLR_ACCENT } };
+    row2.getCell(2).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillS } };
+    row2.getCell(2).alignment = { horizontal: 'right' };
+    row2.getCell(2).border    = { bottom: { style: 'hair', color: { argb: CLR_BORDER } } };
+    row2.height = 18;
+  }
+
+  // ═══════════════════════════════════════════════
+  // SAYFA 1: İŞ KAYITLARI (Günlük özet + toplam satırı)
+  // ═══════════════════════════════════════════════
+  var workHeaders = ['Tarih', 'İşe Giriş', 'İşten Çıkış', 'Net Çalışma', 'Toplam Mola', 'Mola Sayısı', 'Günlük Hareketler'];
+  var workTotalRow = ['TOPLAM', '', '', fmtDkStr(grandNetDk), fmtDkStr(grandMolaDk), '', workDayCount + ' çalışma günü'];
+  buildTableSheet(wb, 'İş Kayıtları', workHeaders, workRows, [14,12,12,14,13,13,50], workTotalRow);
+
+  // ═══════════════════════════════════════════════
+  // SAYFA 2: HAREKET DETAYLARI
+  // ═══════════════════════════════════════════════
   var hareketRows = [];
   for (var di2 = 0; di2 < dateKeys.length; di2++) {
     var d2 = dateKeys[di2];
@@ -3631,21 +3881,14 @@ function exportAllExcel() {
       var bitRec = molaBit2[mi2] || null;
       var sureDk = '';
       if (bitRec && bitRec.ts > basRec.ts) {
-        var dk = Math.round((bitRec.ts - basRec.ts) / 60000);
-        sureDk = Math.floor(dk/60) + 's ' + (dk%60) + 'dk';
+        sureDk = fmtDkStr(Math.round((bitRec.ts - basRec.ts) / 60000));
       }
       var molaAd = (basRec.label && basRec.label.trim()) ? basRec.label
                  : (bitRec && bitRec.label && bitRec.label.trim() ? bitRec.label : '');
       var molaAciklama = (basRec.note && basRec.note.trim()) ? basRec.note
                        : (bitRec && bitRec.note && bitRec.note.trim() ? bitRec.note : '');
       hareketRows.push([
-        d2,
-        'Mola',
-        basRec.time || '',
-        bitRec ? (bitRec.time || '') : 'Bitmedi',
-        sureDk,
-        molaAd,
-        molaAciklama
+        d2, 'Mola', basRec.time || '', bitRec ? (bitRec.time || '') : 'Bitmedi', sureDk, molaAd, molaAciklama
       ]);
     }
     // Görev kayıtları
@@ -3656,25 +3899,17 @@ function exportAllExcel() {
       var gBitRec = gorevBit2[gi2] || null;
       var gSureDk = '';
       if (gBitRec && gBitRec.ts > gBasRec.ts) {
-        var gDk = Math.round((gBitRec.ts - gBasRec.ts) / 60000);
-        gSureDk = Math.floor(gDk/60) + 's ' + (gDk%60) + 'dk';
+        gSureDk = fmtDkStr(Math.round((gBitRec.ts - gBasRec.ts) / 60000));
       }
       var gorevAd = (gBasRec.label && gBasRec.label.trim()) ? gBasRec.label
                   : (gBitRec && gBitRec.label && gBitRec.label.trim() ? gBitRec.label : '');
       var gorevAciklama = (gBasRec.note && gBasRec.note.trim()) ? gBasRec.note
                         : (gBitRec && gBitRec.note && gBitRec.note.trim() ? gBitRec.note : '');
       hareketRows.push([
-        d2,
-        'Görev',
-        gBasRec.time || '',
-        gBitRec ? (gBitRec.time || '') : 'Bitmedi',
-        gSureDk,
-        gorevAd,
-        gorevAciklama
+        d2, 'Görev', gBasRec.time || '', gBitRec ? (gBitRec.time || '') : 'Bitmedi', gSureDk, gorevAd, gorevAciklama
       ]);
     }
   }
-  // Tarihe göre sırala
   hareketRows.sort(function(a,b){ return b[0].localeCompare(a[0]); });
   var hareketHeaders = ['Tarih', 'Tür', 'Başlangıç', 'Bitiş', 'Süre', 'Ad', 'Açıklama'];
 
@@ -3684,118 +3919,59 @@ function exportAllExcel() {
   for (var si = 0; si < hareketRows.length; si++) {
     var curDate2 = hareketRows[si][0];
     if (prevDate2 !== null && curDate2 !== prevDate2) {
-      // Boş ayraç satırı — özel işaretçi ile
       hareketRowsWithSep.push(['__SEP__', '', '', '', '', '', '']);
     }
     hareketRowsWithSep.push(hareketRows[si]);
     prevDate2 = curDate2;
   }
 
-  var wsHareket = XLSX.utils.aoa_to_sheet([hareketHeaders].concat(hareketRowsWithSep));
-  wsHareket['!cols'] = [{wch:14},{wch:12},{wch:14},{wch:14},{wch:12},{wch:22},{wch:36}];
-  wsHareket['!rows'] = [{hpt:20}];
+  var wsHareket = wb.addWorksheet('Hareket Detayları', { views: [{ state: 'frozen', ySplit: 1 }] });
+  wsHareket.columns = [14,12,14,14,12,22,36].map(function(w){ return { width: w }; });
+  styleHeaderRow(wsHareket.addRow(hareketHeaders), hareketHeaders.length);
 
-  // Başlık stili
-  for (var hc = 0; hc < hareketHeaders.length; hc++) {
-    var hAddr = XLSX.utils.encode_cell({r:0, c:hc});
-    if (!wsHareket[hAddr]) continue;
-    wsHareket[hAddr].s = {
-      font:      { bold: true, color: { rgb: 'FFFFFFFF' }, name: 'Arial', sz: 10 },
-      fill:      { fgColor: { rgb: 'FF1A3A5C' }, patternType: 'solid' },
-      alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
-      border:    { bottom: { style: 'thin', color: { rgb: CLR_BORDER } } }
-    };
-  }
-
-  // Veri satırları + ayraç satırları
   var dataRowIdx = 0;
   for (var hr = 0; hr < hareketRowsWithSep.length; hr++) {
     var isSep = (hareketRowsWithSep[hr][0] === '__SEP__');
-    var excelRow = hr + 1; // +1 for header
-
     if (isSep) {
-      // Ayraç: koyu farklı renk, tam genişlik
-      wsHareket['!rows'].push({hpt: 8});
-      // Hücreleri boşalt ve renklendir
-      for (var sc = 0; sc < hareketHeaders.length; sc++) {
-        var sAddr = XLSX.utils.encode_cell({r: excelRow, c: sc});
-        wsHareket[sAddr] = { v: '', t: 's' };
-        wsHareket[sAddr].s = {
-          fill:      { fgColor: { rgb: 'FF071420' }, patternType: 'solid' },
-          border: {
-            top:    { style: 'medium', color: { rgb: 'FF1E3A54' } },
-            bottom: { style: 'medium', color: { rgb: 'FF1E3A54' } }
-          }
-        };
+      var sepRow = wsHareket.addRow(['','','','','','','']);
+      sepRow.height = 8;
+      for (var sc = 1; sc <= hareketHeaders.length; sc++) {
+        var sCell = sepRow.getCell(sc);
+        sCell.fill   = { type: 'pattern', pattern: 'solid', fgColor: { argb: CLR_SEP } };
+        sCell.border = { top: { style: 'medium', color: { argb: CLR_ACCENT } }, bottom: { style: 'medium', color: { argb: CLR_ACCENT } } };
       }
-      // __SEP__ hücresindeki metni temizle
-      var sepCell = XLSX.utils.encode_cell({r: excelRow, c: 0});
-      wsHareket[sepCell].v = '';
     } else {
-      var fill2 = (dataRowIdx % 2 === 0) ? CLR_ROW_EVEN : CLR_ROW_ODD;
-      wsHareket['!rows'].push({hpt: 18});
-      for (var dc = 0; dc < hareketHeaders.length; dc++) {
-        var dAddr = XLSX.utils.encode_cell({r: excelRow, c: dc});
-        if (!wsHareket[dAddr]) wsHareket[dAddr] = { v: '', t: 's' };
-        wsHareket[dAddr].s = {
-          font:      { name: 'Arial', sz: 10, color: { rgb: 'FFD0E8FF' } },
-          fill:      { fgColor: { rgb: fill2 }, patternType: 'solid' },
-          alignment: { vertical: 'center' },
-          border: {
-            top:    { style: 'hair', color: { rgb: CLR_BORDER } },
-            bottom: { style: 'hair', color: { rgb: CLR_BORDER } }
-          }
-        };
-      }
+      styleDataRow(wsHareket.addRow(hareketRowsWithSep[hr]), hareketHeaders.length, dataRowIdx);
       dataRowIdx++;
     }
   }
+  wsHareket.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: hareketHeaders.length } };
 
-  XLSX.utils.book_append_sheet(wb, wsHareket, 'Hareket Detayları');
-
-  // ─── SAYFA 3: İZİN KAYITLARI ───
-  var izinRaw  = JSON.parse(localStorage.getItem('mesai_izin_records') || '[]');
+  // ═══════════════════════════════════════════════
+  // SAYFA 3: İZİN KAYITLARI (+ toplam satırı)
+  // ═══════════════════════════════════════════════
   var izinRows = izinRaw.map(function(r) {
-    return [
-      r.date  || '',
-      r.type  || '',
-      r.start || '',
-      r.end   || '',
-      r.note  || ''
-    ];
+    return [r.date || '', r.type || '', r.start || '', r.end || '', r.note || ''];
   });
   izinRows.sort(function(a,b){ return b[0].localeCompare(a[0]); });
   var izinHeaders = ['Tarih', 'İzin Türü', 'Başlangıç Saati', 'Bitiş Saati', 'Açıklama'];
-  var wsIzin = XLSX.utils.aoa_to_sheet([izinHeaders].concat(izinRows));
-  wsIzin['!cols'] = [{wch:14},{wch:26},{wch:16},{wch:14},{wch:36}];
-  wsIzin['!rows'] = [{hpt:20}];
-  for (var k = 1; k <= izinRows.length; k++) { wsIzin['!rows'].push({hpt:18}); }
-  applyStyles(wsIzin, izinHeaders, izinRows);
-  XLSX.utils.book_append_sheet(wb, wsIzin, 'İzin Kayıtları');
+  var izinTotalRow = ['TOPLAM', izinGunSayisi + ' kayıt', '', izinSureDk > 0 ? fmtDkStr(izinSureDk) : '', ''];
+  buildTableSheet(wb, 'İzin Kayıtları', izinHeaders, izinRows, [14,26,16,14,36], izinTotalRow);
 
-  // ─── SAYFA 4: EKSTRASMESAİ KAYITLARI ───
-  var mesaiRaw  = JSON.parse(localStorage.getItem('mesai_extra_records') || '[]');
+  // ═══════════════════════════════════════════════
+  // SAYFA 4: EKSTRA MESAİ KAYITLARI (+ toplam satırı)
+  // ═══════════════════════════════════════════════
   var mesaiRows = mesaiRaw.map(function(r) {
-    return [
-      r.date  || '',
-      r.type  || '',
-      r.start || '',
-      r.end   || '',
-      r.note  || ''
-    ];
+    return [r.date || '', r.type || '', r.start || '', r.end || '', r.note || ''];
   });
   mesaiRows.sort(function(a,b){ return b[0].localeCompare(a[0]); });
   var mesaiHeaders = ['Tarih', 'Mesai Türü', 'Başlangıç Saati', 'Bitiş Saati', 'Açıklama'];
-  var wsMesai = XLSX.utils.aoa_to_sheet([mesaiHeaders].concat(mesaiRows));
-  wsMesai['!cols'] = [{wch:14},{wch:20},{wch:16},{wch:14},{wch:36}];
-  wsMesai['!rows'] = [{hpt:20}];
-  for (var m = 1; m <= mesaiRows.length; m++) { wsMesai['!rows'].push({hpt:18}); }
-  applyStyles(wsMesai, mesaiHeaders, mesaiRows);
-  XLSX.utils.book_append_sheet(wb, wsMesai, 'Ekstra Mesai');
+  var mesaiTotalRow = ['TOPLAM', mesaiKayitSayisi + ' kayıt', '', mesaiSureDk > 0 ? fmtDkStr(mesaiSureDk) : '', ''];
+  buildTableSheet(wb, 'Ekstra Mesai', mesaiHeaders, mesaiRows, [14,20,16,14,36], mesaiTotalRow);
 
   // ─── İNDİR ───
   var today = new Date().toISOString().slice(0,10);
-  XLSX.writeFile(wb, 'LuferMesaiTakip_' + today + '.xlsx', { bookSST: false, cellStyles: true });
+  await xlsDownload(wb, 'Lufer_Mesai_Raporu_' + today + '.xlsx');
 }
 
 
@@ -4380,6 +4556,8 @@ function openRangeReportModal() {
   document.getElementById('range-end').value   = today;
   document.getElementById('range-error').style.display   = 'none';
   document.getElementById('range-report-results').style.display = 'none';
+  var exportBtnReset = document.getElementById('range-export-btn');
+  if (exportBtnReset) exportBtnReset.style.display = 'none';
   document.getElementById('range-report-overlay').style.display = 'flex';
 }
 
@@ -4423,7 +4601,7 @@ function generateRangeReport() {
   var allRecs = [];
   try { allRecs = JSON.parse(localStorage.getItem('mesai_records') || '[]'); } catch(e) {}
 
-  // İzin kayıtlarını yükle (görüntülemek için, toplamlara dahil edilmez)
+  // İzin kayıtlarını yükle (net mesai ve hedef karşılaştırmasına dahil edilir)
   var allIzinRecs = [];
   try { allIzinRecs = JSON.parse(localStorage.getItem('mesai_izin_records') || '[]'); } catch(e) {}
 
@@ -4431,10 +4609,11 @@ function generateRangeReport() {
   var DAYS_TR = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
   var MONTHS_TR_SHORT = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 
-  var totalWorkMs = 0, totalBreakMs = 0, totalGorevMs = 0, totalTargetMs = 0;
+  var totalWorkMs = 0, totalBreakMs = 0, totalGorevMs = 0, totalTargetMs = 0, totalIzinMs = 0;
   var activeDays = 0;
   var izinDays = 0;
   var listHtml = '';
+  var rangeDayRows = []; // Excel'e aktarım için günlük satırlar
 
   for (var i = 0; i < days.length; i++) {
     var dateStr = days[i];
@@ -4468,21 +4647,50 @@ function generateRangeReport() {
     var dp = dateStr.split('-');
     var dObj = new Date(parseInt(dp[0]), parseInt(dp[1])-1, parseInt(dp[2]));
     var dayLabel = DAYS_TR[dObj.getDay()] + ', ' + dObj.getDate() + ' ' + MONTHS_TR_SHORT[dObj.getMonth()];
+    var dayTargetMin = getTargetMinutesForDay(dObj.getDay());
+
+    // Bu güne ait izin süresini hesapla: saat aralığı girilmişse o kadar,
+    // tam gün izinse (saat girilmemişse) günün hedef süresi kadar sayılır.
+    var dayIzinMs = 0;
+    if (hasIzin) {
+      var hasFullDayIzin = false, partialIzinMs = 0;
+      for (var izI = 0; izI < dayIzinRecs.length; izI++) {
+        var izR = dayIzinRecs[izI];
+        if (izR.start && izR.end) {
+          var sMin = targetToMinutes(izR.start), eMin = targetToMinutes(izR.end);
+          if (sMin != null && eMin != null && eMin > sMin) partialIzinMs += (eMin - sMin) * 60000;
+        } else {
+          hasFullDayIzin = true;
+        }
+      }
+      dayIzinMs = hasFullDayIzin ? (dayTargetMin ? dayTargetMin * 60000 : 0) : partialIzinMs;
+    }
+
+    // Hedef süresi, o gün çalışılmış veya izinli olmasından bağımsız olarak toplanır
+    if (dayTargetMin) totalTargetMs += dayTargetMin * 60000;
+    totalIzinMs += dayIzinMs;
+
+    // Net süre (izin dahil) — Excel satırında ve kart renginde ortak kullanılır
+    var dayNetMs = netMs + dayIzinMs;
+
+    // Bu günün izin kayıtlarının tür/saat/not detayı (Excel'e aktarım için)
+    var izinDetayStr = dayIzinRecs.map(function(r){
+      var lbl  = r.type || 'İzin';
+      var saat = (r.start && r.end) ? ' (' + r.start + '–' + r.end + ')' : '';
+      var not_ = r.note ? ' - ' + r.note : '';
+      return lbl + saat + not_;
+    }).join(' | ');
 
     if (hasWork) {
-      // Toplamlara yalnızca çalışılan günler eklenir
+      // Toplamlara çalışılan süre + o güne ait izin süresi eklenir
       totalWorkMs  += workMs;
       totalBreakMs += breakMs;
       totalGorevMs += gorevMs;
       activeDays++;
-      // Bu günün hedef çalışma süresi (tanımlıysa topla)
-      var dayTargetMin = getTargetMinutesForDay(dObj.getDay());
-      if (dayTargetMin) totalTargetMs += dayTargetMin * 60000;
 
-      // Renk: net süre vs günün hedef çalışma süresi
-      var netMin = Math.floor(netMs / 60000);
-      var dow = dObj.getDay(); // 0=Paz, 6=Cmt
-      var goalMin = getTargetMinutesForDay(dow) || 480; // hedef yoksa 8 saat varsayılan
+      // Renk: net süre (izin dahil) vs günün hedef çalışma süresi
+      var netMin = Math.floor(dayNetMs / 60000);
+      var goalMin = dayTargetMin || 480; // hedef yoksa 8 saat varsayılan
       var netColor = netMin >= goalMin ? 'var(--green)' : '#D98080';
 
       // ── Kart yapısı: üst satır tarih + net, alt satır chip'ler ──
@@ -4492,6 +4700,12 @@ function generateRangeReport() {
           + 'border-radius:20px;padding:3px 9px;font-size:.73rem;color:#6DA4E0;font-variant-numeric:tabular-nums;white-space:nowrap;">'
           + '🚗 ' + toHM(gorevMs) + '</span>'
         : '';
+      var izinChip = dayIzinMs > 0
+        ? '<span style="display:inline-flex;align-items:center;gap:4px;'
+          + 'background:rgba(91,188,255,.12);border:1px solid rgba(91,188,255,.3);'
+          + 'border-radius:20px;padding:3px 9px;font-size:.73rem;color:#5bbcff;font-variant-numeric:tabular-nums;white-space:nowrap;">'
+          + '🏖️ ' + toHM(dayIzinMs) + '</span>'
+        : '';
 
       listHtml += '<div style="'
         + 'background:var(--panel);border:1px solid var(--border);border-radius:10px;'
@@ -4499,7 +4713,7 @@ function generateRangeReport() {
         // üst satır: tarih solda, net sağda
         + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;">'
         +   '<span style="font-size:.87rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + dayLabel + '</span>'
-        +   '<span style="font-family:monospace;font-size:.9rem;font-weight:700;color:' + netColor + ';white-space:nowrap;flex-shrink:0;">Net ' + toHM(netMs) + '</span>'
+        +   '<span style="font-family:monospace;font-size:.9rem;font-weight:700;color:' + netColor + ';white-space:nowrap;flex-shrink:0;">Net ' + toHM(dayNetMs) + '</span>'
         + '</div>'
         // alt satır: chip'ler
         + '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">'
@@ -4512,21 +4726,23 @@ function generateRangeReport() {
             + 'border-radius:20px;padding:3px 9px;font-size:.73rem;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap;">'
             + '☕ ' + toHM(breakMs) + '</span>'
         +   gorevChip
+        +   izinChip
         + '</div>'
         + '</div>';
 
-      // Bu günde izin de varsa altına göster (bilgi amaçlı)
+      // Bu günde izin de varsa altına göster (bilgi amaçlı, tür ve not)
       if (hasIzin) {
         for (var iz = 0; iz < dayIzinRecs.length; iz++) {
           var izRec = dayIzinRecs[iz];
           var izinLabel = izRec.type || 'İzin';
           var izinNote  = izRec.note ? ' · ' + izRec.note : '';
+          var izinSaat  = (izRec.start && izRec.end) ? ' (' + izRec.start + '–' + izRec.end + ')' : '';
           listHtml += '<div style="'
             + 'background:rgba(91,188,255,.06);border:1px solid rgba(91,188,255,.22);border-radius:8px;'
             + 'padding:7px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
             + '<span style="font-size:.82rem;">🏖️</span>'
-            + '<span style="font-size:.78rem;color:#5bbcff;font-weight:600;">' + izinLabel + '</span>'
-            + '<span style="font-size:.72rem;color:var(--muted);margin-left:auto;white-space:nowrap;">' + izinNote + 'Toplamlara dahil değil</span>'
+            + '<span style="font-size:.78rem;color:#5bbcff;font-weight:600;">' + izinLabel + izinSaat + '</span>'
+            + '<span style="font-size:.72rem;color:var(--muted);margin-left:auto;white-space:nowrap;">' + izinNote + '</span>'
             + '</div>';
         }
       }
@@ -4538,12 +4754,13 @@ function generateRangeReport() {
       for (var iz2 = 0; iz2 < dayIzinRecs.length; iz2++) {
         var izRec2 = dayIzinRecs[iz2];
         var izinLabel2 = izRec2.type || 'İzin';
+        var izinSaat2  = (izRec2.start && izRec2.end) ? ' (' + izRec2.start + '–' + izRec2.end + ')' : '';
         var izinNote2  = izRec2.note ? ' · "' + izRec2.note + '"' : '';
         izinChipsHtml += '<span style="'
           + 'display:inline-flex;align-items:center;gap:4px;'
           + 'background:rgba(91,188,255,.12);border:1px solid rgba(91,188,255,.3);'
           + 'border-radius:20px;padding:3px 9px;font-size:.73rem;color:#5bbcff;white-space:nowrap;">'
-          + '🏖️ ' + izinLabel2 + izinNote2
+          + '🏖️ ' + izinLabel2 + izinSaat2 + izinNote2
           + '</span>';
       }
       listHtml += '<div style="'
@@ -4551,11 +4768,23 @@ function generateRangeReport() {
         + 'padding:10px 12px;display:flex;flex-direction:column;gap:6px;">'
         + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">'
         +   '<span style="font-size:.87rem;font-weight:700;color:#5bbcff;">' + dayLabel + '</span>'
-        +   '<span style="font-size:.72rem;color:var(--muted);white-space:nowrap;">Toplamlara dahil değil</span>'
+        +   '<span style="font-family:monospace;font-size:.87rem;font-weight:700;color:#5bbcff;white-space:nowrap;">İzin ' + toHM(dayIzinMs) + '</span>'
         + '</div>'
         + '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + izinChipsHtml + '</div>'
         + '</div>';
     }
+
+    // Excel'e aktarım için günlük satır
+    rangeDayRows.push([
+      dateStr,
+      DAYS_TR[dObj.getDay()],
+      toHM(dayNetMs),
+      hasWork ? toHM(workMs)  : '',
+      hasWork ? toHM(breakMs) : '',
+      gorevMs > 0 ? toHM(gorevMs) : '',
+      dayIzinMs > 0 ? toHM(dayIzinMs) : '',
+      izinDetayStr
+    ]);
   }
 
   if (activeDays === 0 && izinDays === 0) {
@@ -4566,13 +4795,21 @@ function generateRangeReport() {
   document.getElementById('range-daily-list').innerHTML = listHtml;
   document.getElementById('range-total-work').textContent  = toHM(totalWorkMs);
   document.getElementById('range-total-break').textContent = toHM(totalBreakMs);
-  document.getElementById('range-total-net').textContent   = toHM(Math.max(0, totalWorkMs - totalBreakMs));
+  document.getElementById('range-total-net').textContent   = toHM(Math.max(0, totalWorkMs - totalBreakMs) + totalIzinMs);
   document.getElementById('range-total-gorev').textContent = toHM(totalGorevMs);
+
+  var izinSection = document.getElementById('range-izin-section');
+  if (totalIzinMs > 0) {
+    document.getElementById('range-total-izin').textContent = toHM(totalIzinMs);
+    izinSection.style.display = 'block';
+  } else {
+    izinSection.style.display = 'none';
+  }
 
   // Hedef mesai ve fark hesabı
   var targetSection = document.getElementById('range-target-section');
   if (totalTargetMs > 0) {
-    var totalNetMs = Math.max(0, totalWorkMs - totalBreakMs);
+    var totalNetMs = Math.max(0, totalWorkMs - totalBreakMs) + totalIzinMs;
     var diffMs     = totalNetMs - totalTargetMs;
     var diffAbs    = Math.abs(diffMs);
     var isAhead    = diffMs >= 0;
@@ -4612,11 +4849,131 @@ function generateRangeReport() {
 
   var countParts = [];
   if (activeDays > 0) countParts.push(activeDays + ' çalışma günü');
-  if (izinDays   > 0) countParts.push(izinDays   + ' izin günü (toplama dahil değil)');
+  if (izinDays   > 0) countParts.push(izinDays   + ' izin günü');
   document.getElementById('range-day-count').textContent =
     countParts.length > 0 ? countParts.join(' · ') + ' · ' + days.length + ' gün aralık' : '';
 
   document.getElementById('range-report-results').style.display = 'block';
+
+  // Excel'e aktarım için bu raporun tüm verisini sakla
+  window._lastRangeReport = {
+    startVal: startVal,
+    endVal:   endVal,
+    dayCount: days.length,
+    activeDays: activeDays,
+    izinDays: izinDays,
+    dayRows:  rangeDayRows,
+    totalWorkMs:  totalWorkMs,
+    totalBreakMs: totalBreakMs,
+    totalGorevMs: totalGorevMs,
+    totalIzinMs:  totalIzinMs,
+    totalTargetMs: totalTargetMs,
+    totalNetMs: Math.max(0, totalWorkMs - totalBreakMs) + totalIzinMs
+  };
+  var exportBtn = document.getElementById('range-export-btn');
+  if (exportBtn) exportBtn.style.display = 'block';
+}
+
+// ── TARİH ARALIĞI RAPORUNU EXCEL'E AKTAR (kurumsal format, ExcelJS) ──
+async function exportRangeReportExcel() {
+  var data = window._lastRangeReport;
+  if (!data || !data.dayRows || !data.dayRows.length) {
+    showToast('⚠️ Önce bir rapor oluşturun.');
+    return;
+  }
+
+  var wb = new ExcelJS.Workbook();
+  wb.creator = 'Lüfer Mesai Takip';
+  wb.created = new Date();
+
+  var ws = wb.addWorksheet('Aralık Raporu');
+  ws.columns = [14,9,15,14,12,12,12,42].map(function(w){ return { width: w }; });
+
+  // ── Başlık ──
+  var r1 = ws.addRow(['LÜFER MESAİ TAKİP — TARİH ARALIĞI RAPORU']);
+  ws.mergeCells(r1.number, 1, r1.number, 8);
+  r1.getCell(1).font      = { bold: true, size: 15, color: { argb: XLS_CLR_HEADER_TEXT }, name: XLS_FONT_NAME };
+  r1.getCell(1).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: XLS_CLR_HEADER } };
+  r1.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+  r1.height = 26;
+
+  var now = new Date();
+  var olusturmaTarihi = pad(now.getDate()) + '.' + pad(now.getMonth()+1) + '.' + now.getFullYear()
+    + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+  var r2 = ws.addRow(['Rapor Aralığı: ' + data.startVal + '  –  ' + data.endVal, '', '', '', '', '', '', 'Oluşturma: ' + olusturmaTarihi]);
+  ws.mergeCells(r2.number, 1, r2.number, 5);
+  ws.mergeCells(r2.number, 6, r2.number, 8);
+  r2.getCell(1).font      = { name: XLS_FONT_NAME, size: 10, color: { argb: XLS_CLR_MUTED } };
+  r2.getCell(6).font      = { name: XLS_FONT_NAME, size: 10, color: { argb: XLS_CLR_MUTED } };
+  r2.getCell(6).alignment = { horizontal: 'right' };
+  r2.height = 18;
+
+  ws.addRow([]).height = 6;
+
+  // ── Genel toplamlar ──
+  var r4 = ws.addRow(['GENEL TOPLAMLAR']);
+  ws.mergeCells(r4.number, 1, r4.number, 8);
+  r4.getCell(1).font      = { bold: true, size: 11, color: { argb: XLS_CLR_HEADER_TEXT }, name: XLS_FONT_NAME };
+  r4.getCell(1).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: XLS_CLR_ACCENT } };
+  r4.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
+  r4.height = 20;
+
+  var metrics = [
+    ['Brüt Çalışma',     xlsFmtDkStr(data.totalWorkMs / 60000)],
+    ['Toplam Mola',      xlsFmtDkStr(data.totalBreakMs / 60000)],
+    ['Net (İzin Dahil)', xlsFmtDkStr(data.totalNetMs / 60000)],
+    ['Görev Süresi',     xlsFmtDkStr(data.totalGorevMs / 60000)],
+    ['İzin Süresi',      xlsFmtDkStr(data.totalIzinMs / 60000)]
+  ];
+  if (data.totalTargetMs > 0) {
+    var diffMinVal = Math.round((data.totalNetMs - data.totalTargetMs) / 60000);
+    metrics.push(['Hedef Mesai', xlsFmtDkStr(data.totalTargetMs / 60000)]);
+    metrics.push(['Fark', (diffMinVal >= 0 ? '+' : '-') + xlsFmtDkStr(Math.abs(diffMinVal))]);
+  }
+  metrics.push(['Gün Sayısı', data.activeDays + ' çalışma günü · ' + data.izinDays + ' izin günü · ' + data.dayCount + ' gün aralık']);
+
+  for (var mi = 0; mi < metrics.length; mi++) {
+    var mRow = ws.addRow([metrics[mi][0], '', '', '', '', metrics[mi][1]]);
+    ws.mergeCells(mRow.number, 1, mRow.number, 5);
+    ws.mergeCells(mRow.number, 6, mRow.number, 8);
+    var fillM = (mi % 2 === 0) ? XLS_CLR_ROW_EVEN : XLS_CLR_ROW_ODD;
+    mRow.getCell(1).font      = { name: XLS_FONT_NAME, size: 10, color: { argb: XLS_CLR_TEXT } };
+    mRow.getCell(1).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillM } };
+    mRow.getCell(1).border    = { bottom: { style: 'hair', color: { argb: XLS_CLR_BORDER } } };
+    mRow.getCell(6).font      = { bold: true, name: XLS_FONT_NAME, size: 10, color: { argb: XLS_CLR_ACCENT } };
+    mRow.getCell(6).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillM } };
+    mRow.getCell(6).alignment = { horizontal: 'right' };
+    mRow.getCell(6).border    = { bottom: { style: 'hair', color: { argb: XLS_CLR_BORDER } } };
+    mRow.height = 18;
+  }
+
+  ws.addRow([]).height = 10;
+
+  // ── Günlük detay tablosu ──
+  var detailHeaders = ['Tarih', 'Gün', 'Net (İzin Dahil)', 'Brüt Çalışma', 'Mola', 'Görev', 'İzin Süresi', 'İzin / Not Detayı'];
+  var headerRow = ws.addRow(detailHeaders);
+  xlsStyleHeaderRow(headerRow, detailHeaders.length);
+  var headerRowNum = headerRow.number;
+
+  for (var i = 0; i < data.dayRows.length; i++) {
+    xlsStyleDataRow(ws.addRow(data.dayRows[i]), detailHeaders.length, i);
+  }
+
+  var totalRow = ws.addRow([
+    'TOPLAM', '',
+    xlsFmtDkStr(data.totalNetMs / 60000),
+    xlsFmtDkStr(data.totalWorkMs / 60000),
+    xlsFmtDkStr(data.totalBreakMs / 60000),
+    xlsFmtDkStr(data.totalGorevMs / 60000),
+    xlsFmtDkStr(data.totalIzinMs / 60000),
+    ''
+  ]);
+  xlsStyleTotalRow(totalRow, detailHeaders.length);
+
+  ws.autoFilter = { from: { row: headerRowNum, column: 1 }, to: { row: headerRowNum, column: detailHeaders.length } };
+  ws.views = [{ state: 'frozen', ySplit: headerRowNum }];
+
+  await xlsDownload(wb, 'Lufer_Aralik_Raporu_' + data.startVal + '_' + data.endVal + '.xlsx');
 }
 
 // ── BAŞARIMLAR ────────────────────────────────────────────────────
