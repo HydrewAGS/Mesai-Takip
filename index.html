@@ -1737,12 +1737,249 @@ body.light-mode .achv-sc { color: color-mix(in srgb, var(--c) 60%, #000); }
 .achv-sheet .btn { margin-top: 1.1rem; width: 100%; }
 #ach-hero:empty { display: none; }
 
+/* ── HAREKETLER: telefonda kompakt yerleşim ──
+   Özet kapalıyken Geçen Süre, Görev ve Mola kartlarının üçü birden ekrana sığsın.
+   Büyük sayaçların yazı boyu değişmez; boşluklar ve Tahmini Çıkış satırı sıkışır. */
+.chrono-card.hz-main { padding: 1.7rem 2rem; }
+.chrono-card.hz-side { padding: 1.5rem 1rem; }
+@media (max-width: 600px) {
+  .chrono-card.hz-main { padding: .85rem 1rem 1rem; margin-bottom: .65rem; }
+  .hz-main .chrono-label { margin-bottom: .3rem; font-size: .68rem; }
+  .hz-main .chrono-time { margin-bottom: .4rem; }
+  .hz-main .status-badge { margin-bottom: .6rem; padding: 3px 12px; font-size: .74rem; }
+  #exit-estimate-inline { margin-bottom: .75rem !important; }
+  #exit-inline-label { display: inline; margin: 0 6px 0 0 !important; vertical-align: middle; }
+  #exit-inline-label + div { display: inline-flex !important; gap: 6px !important; vertical-align: middle; }
+  #exit-inline-time { font-size: 1.15rem !important; }
+  .hz-main .exit-progress-wrap { display: flex; align-items: center; gap: 8px; margin: 7px 0 0; }
+  .hz-main .exit-progress-meta { display: contents; }
+  .hz-main .exit-progress-label { display: none; }
+  .hz-main .exit-progress-track { flex: 1; height: 10px; }
+  .hz-main .exit-progress-fill { min-width: 10px; }
+  .hz-main .exit-progress-pct { order: 2; font-size: .74rem; min-width: 2.7em; text-align: right; }
+  #btn-clock-toggle { padding: 10px 16px !important; }
+  .chrono-card.hz-side { padding: .75rem .6rem .7rem; }
+  .hz-side .chrono-label { margin-bottom: .3rem; font-size: .64rem; letter-spacing: 1.5px; }
+  .hz-side .chrono-time { margin-bottom: .35rem; }
+  .hz-side .status-badge { margin-bottom: .45rem; padding: 2px 9px; gap: 5px; font-size: .66rem; white-space: nowrap; }
+  .hz-side .hz-meta { min-height: 22px; margin-bottom: .5rem; gap: 4px; }
+  .hz-side .btn-group { min-height: 0 !important; }
+}
+
 /* ── Hareket azaltma tercihi ── */
 @media (prefers-reduced-motion: reduce) {
   .rd-c.in, .tab-pane.active.slide-l, .tab-pane.active.slide-r,
   .achv-pop, .achv-sheet, .rp-wrap i { animation: none !important; }
   nav.nav-pill.has-ind .tab-ind { transition: none; }
   .hz-card, .hz-main, .hz-main::before, .hz-bar i { transition: none; }
+}
+</style>
+<style id="goals-style">
+/* ══════════════════════════════════════════════════════════════
+   HEDEFLER — Hareketler'de günlük / haftalık / aylık hedef ilerlemesi
+   ve Hedef Saatler modalında gün bazlı "ekstra mesai" planı.
+   Okur: lufer_targets, kayıtlar, izinler. Yazar: lufer_extra_plan,
+   lufer_goals_collapsed (yeni anahtarlar; mevcut veriye dokunmaz).
+   ══════════════════════════════════════════════════════════════ */
+:root { --xtra: #A78BFA; }
+body.light-mode { --xtra: #6A46D1; }
+
+/* Başlık (Özet ile aynı açılır/kapanır dil) */
+#goals-toggle {
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  user-select: none; -webkit-user-select: none; margin-top: .35rem; transition: opacity .15s ease;
+}
+#goals-toggle:hover { opacity: .85; }
+#goals-toggle:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+.gl-head-r { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+#goals-peek {
+  font-family: 'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: 0; text-transform: none;
+  color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .2s ease;
+}
+#goals-peek b { color: var(--text); font-weight: 700; }
+#goals-toggle[aria-expanded="true"] #goals-peek { opacity: 0; }
+#goals-toggle-chip {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 26px; height: 26px; border-radius: 999px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  transition: background .2s ease, border-color .2s ease, transform .15s ease;
+}
+#goals-toggle:hover #goals-toggle-chip { background: color-mix(in srgb, var(--amber) 16%, var(--glass-bg)); border-color: var(--amber); }
+#goals-toggle:active #goals-toggle-chip { transform: scale(.88); }
+#goals-toggle-icon { transform: rotate(-90deg); transition: transform .25s ease; }
+#goals-toggle[aria-expanded="true"] #goals-toggle-icon { transform: rotate(0deg); }
+
+.goals-panel-wrap { max-height: 1100px; opacity: 1; overflow: hidden; transition: max-height .4s ease, opacity .25s ease; }
+.goals-panel-wrap.collapsed { max-height: 0; opacity: 0; transition: max-height .3s ease, opacity .15s ease; }
+
+/* Kart */
+.gl-card {
+  background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border); border-radius: var(--r-lg);
+  padding: .2rem 1.1rem 0; margin-bottom: 1.1rem;
+}
+.gl-row { --gl-c: var(--amber); padding: .9rem 0 .85rem; border-bottom: 1px solid var(--border); }
+.gl-row.is-done { --gl-c: var(--green); }
+.gl-row.is-off  { --gl-c: var(--muted); }
+.gl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gl-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.gl-ic {
+  width: 30px; height: 30px; border-radius: 9px; flex: none; font-size: 1rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--gl-c); background: color-mix(in srgb, var(--gl-c) 14%, transparent);
+}
+.gl-t { font-size: .88rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+.gl-s { font-size: .7rem; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-pct { flex: none; font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700; color: var(--gl-c); }
+.gl-nums {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: .6rem 0 .5rem;
+  font-variant-numeric: tabular-nums;
+}
+.gl-done { font-size: 1.12rem; font-weight: 800; color: var(--text); letter-spacing: -.2px; }
+.gl-of { font-size: .82rem; font-weight: 600; color: var(--muted); }
+.gl-note { font-family: inherit; font-size: .78rem; color: var(--muted); }
+.gl-xchip {
+  align-self: center; font-family: 'Inter', sans-serif; font-size: .66rem; font-weight: 700;
+  color: var(--xtra); padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  background: color-mix(in srgb, var(--xtra) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--xtra) 38%, transparent);
+}
+
+/* Çubuk: normal mesai (durum rengi) → ekstra mesai (mor, taralı bölge) */
+.gl-bar { position: relative; }
+.gl-track {
+  position: relative; height: 10px; border-radius: 999px; overflow: hidden;
+  background: var(--glass-border); box-shadow: inset 0 1px 3px rgba(0,0,0,.35);
+}
+body.light-mode .gl-track { background: rgba(15,30,50,.10); box-shadow: inset 0 1px 2px rgba(0,0,0,.12); }
+.gl-xzone {
+  position: absolute; top: 0; bottom: 0; right: 0;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--xtra) 34%, transparent) 0 3px, transparent 3px 7px);
+}
+.gl-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
+  background: linear-gradient(90deg, var(--gl-c) 0 var(--gl-split, 100%), var(--xtra) var(--gl-split, 100%) 100%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--gl-c) 45%, transparent);
+  transition: width .5s ease;
+}
+.gl-mark {
+  position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px;
+  background: var(--text); opacity: .6; pointer-events: none;
+}
+
+.gl-meta {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px;
+  margin-top: .6rem; font-size: .74rem; color: var(--muted); line-height: 1.4;
+}
+.gl-meta b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gl-st { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.gl-st svg { font-size: .9em; }
+.gl-st.up   { color: var(--green); }
+.gl-st.down { color: var(--amber); }
+.gl-st.eq   { color: var(--muted); }
+.gl-st.ok   { color: var(--green); }
+
+/* Alt bilgi: lejant + düzenle */
+.gl-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: .7rem 0 .8rem; font-size: .7rem; color: var(--muted);
+}
+.gl-legend { display: inline-flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
+.gl-lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.gl-lg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--amber); }
+.gl-lg i.x { background: repeating-linear-gradient(135deg, var(--xtra) 0 2px, color-mix(in srgb, var(--xtra) 35%, transparent) 2px 4px); }
+.gl-lg i.m { width: 2px; height: 12px; border-radius: 2px; background: var(--text); opacity: .6; }
+.gl-edit, .gl-cta {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 14px;
+  border-radius: 999px; border: 1px solid var(--glass-border); background: var(--panel); color: var(--text);
+  font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, transform .12s ease;
+}
+.gl-edit:hover { border-color: var(--amber); }
+.gl-edit:active, .gl-cta:active { transform: scale(.97); }
+.gl-edit:focus-visible, .gl-cta:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.gl-cta { background: var(--amber); border-color: var(--amber); color: #0B1929; font-size: .82rem; padding: 10px 18px; }
+body.light-mode .gl-cta { color: #fff; }
+
+/* Boş durum */
+.gl-empty { text-align: center; padding: 1.4rem .5rem 1.3rem; }
+.gl-empty-ic {
+  width: 46px; height: 46px; border-radius: 14px; margin: 0 auto .75rem; font-size: 1.4rem;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--amber); background: color-mix(in srgb, var(--amber) 13%, transparent);
+}
+.gl-empty-t { font-weight: 700; font-size: .92rem; color: var(--text); margin-bottom: .3rem; }
+.gl-empty-d { font-size: .78rem; color: var(--muted); line-height: 1.5; max-width: 36ch; margin: 0 auto 1rem; }
+
+/* Açılışta çubuklar soldan dolar */
+@keyframes glFillIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.gl-anim .gl-fill { animation: glFillIn .75s cubic-bezier(.2,.8,.2,1) both; }
+.gl-anim .gl-row:nth-child(2) .gl-fill { animation-delay: .08s; }
+.gl-anim .gl-row:nth-child(3) .gl-fill { animation-delay: .16s; }
+
+/* Hedef Saatler modalı — ekstra mesai alanları */
+.tg-xrow {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: .65rem;
+  padding: .45rem .5rem .45rem .8rem; border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, var(--xtra) 45%, transparent);
+  background: color-mix(in srgb, var(--xtra) 7%, transparent);
+}
+.tg-xlbl { font-size: .72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--xtra); line-height: 1.3; }
+.tg-xlbl small { display: block; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: .68rem; color: var(--muted); margin-top: 1px; }
+.tg-xrow .sched-input, .tg-orow .sched-input { width: 124px; flex: none; padding: 8px 10px; }
+.tg-xrow .sched-input:focus, .tg-orow .sched-input:focus { border-color: var(--xtra); }
+.tg-other { border-top: 1px solid var(--border); padding-top: 1.1rem; margin: 0 0 1.5rem; }
+.tg-other-h { display: flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; color: var(--xtra); margin-bottom: .25rem; }
+.tg-other-d { font-size: .74rem; color: var(--muted); line-height: 1.45; margin-bottom: .6rem; }
+.tg-orow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: .3rem 0; }
+.tg-orow span { font-size: .85rem; font-weight: 600; color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-anim .gl-fill { animation: none; }
+  .gl-fill, .goals-panel-wrap, .goals-panel-wrap.collapsed, #goals-toggle-icon { transition: none; }
+}
+</style>
+<style id="range-presets-style">
+/* ══ Tarih Aralığı Raporu — hızlı dönem kısayolları (Gün / Hafta / Ay + önceki/sonraki).
+   Akıllı Analiz'deki dönem seçiciyle aynı görsel dil; sınıflar ayrı (o modalın JS'i
+   .analiz-period-btn'leri topluca değiştirdiği için paylaşılmaz). ══ */
+.rr-quick { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1rem; }
+.rr-seg { display: flex; gap: .5rem; }
+.rr-pbtn {
+  flex: 1; min-width: 0; min-height: 44px; padding: 5px 10px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-bento);
+  color: var(--muted); font: inherit; font-size: .84rem; font-weight: 600;
+  cursor: pointer; touch-action: manipulation;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .12s ease;
+}
+.rr-pbtn:hover { color: var(--text); border-color: color-mix(in srgb, var(--amber) 50%, var(--border)); }
+.rr-pbtn:active { transform: scale(.97); }
+.rr-pbtn.active { background: var(--amber-grad); border-color: var(--amber); color: #0B1929; }
+.rr-nav { display: flex; align-items: center; gap: .5rem; }
+.rr-nav-btn {
+  width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  cursor: pointer; touch-action: manipulation; transition: opacity .15s ease, background .15s ease;
+}
+.rr-nav-btn:disabled { opacity: .3; cursor: default; }
+.rr-pbtn:focus-visible, .rr-nav-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.rr-nav-mid { flex: 1; min-width: 0; text-align: center; }
+.rr-nav-label { font-weight: 700; font-size: .9rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rr-nav-rel { font-size: .7rem; color: var(--muted); margin-top: 1px; }
+.rr-quick.is-custom .rr-nav-label { color: var(--muted); }
+#range-report-results.rr-fade { animation: rrFade .28s ease both; }
+/* Dar ekranda tarih kutuları sütundan taşmasın */
+#rr-quick + div > div { min-width: 0; }
+#range-start, #range-end { min-width: 0; }
+@media (max-width: 430px) {
+  #rr-quick + div label { letter-spacing: .4px !important; font-size: .68rem !important; }
+  #range-start, #range-end { padding: 10px 8px; font-size: .84rem; }
+}
+@keyframes rrFade { from { opacity: .3; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #range-report-results.rr-fade { animation: none; }
+  .rr-pbtn, .rr-nav-btn { transition: none; }
 }
 </style>
 </head>
@@ -1977,7 +2214,7 @@ body.light-mode .achv-sc { color: color-mix(in srgb, var(--c) 60%, #000); }
         </div>
       </div>
     </div>
-    <div class="chrono-card hz-card hz-main" style="padding:1.7rem 2rem;">
+    <div class="chrono-card hz-card hz-main">
       <div class="chrono-label" id="work-chrono-label">Geçen Süre</div>
       <div class="chrono-time idle" id="work-chrono">00:00:00</div>
 
@@ -2012,7 +2249,7 @@ body.light-mode .achv-sc { color: color-mix(in srgb, var(--c) 60%, #000); }
 
     <!-- Mola & Görev sayaçları -->
     <div style="display:flex;gap:10px;margin-bottom:12px;min-width:0;">
-      <div class="chrono-card hz-card hz-side hz-gorev" style="flex:1;min-width:0;padding:1.5rem 1rem;">
+      <div class="chrono-card hz-card hz-side hz-gorev" style="flex:1;min-width:0;">
         <div class="chrono-label">Görev Süresi</div>
         <div class="chrono-time idle js-gorev-chrono" id="gorev-chrono-w" style="font-size:clamp(1.6rem,5.5vw,3rem);">00:00:00</div>
 
@@ -2029,7 +2266,7 @@ body.light-mode .achv-sc { color: color-mix(in srgb, var(--c) 60%, #000); }
         </div>
       </div>
 
-      <div class="chrono-card hz-card hz-side hz-mola" style="flex:1;min-width:0;padding:1.5rem 1rem;">
+      <div class="chrono-card hz-card hz-side hz-mola" style="flex:1;min-width:0;">
         <div class="chrono-label">Mola Süresi</div>
         <div class="chrono-time idle js-break-chrono" id="break-chrono-w" style="font-size:clamp(1.6rem,5.5vw,3rem);">00:00:00</div>
 
@@ -2045,6 +2282,22 @@ body.light-mode .achv-sc { color: color-mix(in srgb, var(--c) 60%, #000); }
           </button>
         </div>
       </div>
+    </div>
+
+    <!-- Hedefler: günlük / haftalık / aylık hedef ilerlemesi (varsayılan kapalı) -->
+    <div class="section-title" id="goals-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="goals-panel-wrap" onclick="toggleGoalsPanel()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGoalsPanel();}">
+      <span><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></svg> Hedefler</span>
+      <span class="gl-head-r">
+        <span id="goals-peek"></span>
+        <span id="goals-toggle-chip">
+          <svg id="goals-toggle-icon" viewBox="0 0 256 256" width="14" height="14" fill="currentColor">
+            <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>
+          </svg>
+        </span>
+      </span>
+    </div>
+    <div class="goals-panel-wrap collapsed" id="goals-panel-wrap">
+      <div class="gl-card" id="goals-panel"></div>
     </div>
 
     <div class="section-title">Bugünün Kayıtları</div>
@@ -2529,6 +2782,22 @@ body.light-mode .achv-sc { color: color-mix(in srgb, var(--c) 60%, #000); }
 
     <!-- Tarih seçimi -->
     <div style="padding:1.25rem 1.75rem; border-bottom:1px solid var(--border);">
+      <!-- Hızlı dönem: dokununca tarihleri doldurur ve raporu hemen oluşturur -->
+      <div class="rr-quick" id="rr-quick">
+        <div class="rr-seg" role="group" aria-label="Hızlı dönem seçimi">
+          <button type="button" class="rr-pbtn" data-rr="day" aria-pressed="false" onclick="rangePreset('day')">Gün</button>
+          <button type="button" class="rr-pbtn" data-rr="week" aria-pressed="false" onclick="rangePreset('week')">Hafta</button>
+          <button type="button" class="rr-pbtn active" data-rr="month" aria-pressed="true" onclick="rangePreset('month')">Ay</button>
+        </div>
+        <div class="rr-nav">
+          <button type="button" id="rr-prev" class="rr-nav-btn" onclick="rangeStep(-1)" aria-label="Önceki dönem"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></button>
+          <div class="rr-nav-mid" aria-live="polite">
+            <div id="rr-label" class="rr-nav-label"></div>
+            <div id="rr-rel" class="rr-nav-rel"></div>
+          </div>
+          <button type="button" id="rr-next" class="rr-nav-btn" onclick="rangeStep(1)" aria-label="Sonraki dönem"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button>
+        </div>
+      </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-bottom:1rem; align-items:end;">
         <div>
           <label style="display:block; font-size:.72rem; font-weight:600;
@@ -2661,7 +2930,7 @@ body.light-mode .achv-sc { color: color-mix(in srgb, var(--c) 60%, #000); }
         <div>
           <div style="font-weight:700;font-size:1.05rem;">Hedef Saatler</div>
           <div style="font-size:.8rem;color:var(--muted);margin-top:2px;">
-            Günlük çalışma ve mola hedeflerinizi belirleyin
+            Günlük çalışma, mola ve ekstra mesai hedefleriniz
           </div>
         </div>
       </div>
@@ -2689,8 +2958,8 @@ body.light-mode .achv-sc { color: color-mix(in srgb, var(--c) 60%, #000); }
       ">
         <span style="font-size:1.1rem; flex-shrink:0;"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor"><path d="M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"/></svg></span>
         <div style="font-size:.82rem; color:var(--text); line-height:1.55;">
-          Hedefler, günlük özet kartlarında gerçekleşen sürenin yanında görüntülenir.
-          İstediğiniz zaman güncelleyebilirsiniz.
+          Çalışma ve mola hedefleri özet kartlarında ve tahmini çıkış saatinde kullanılır.
+          Ekstra mesai yalnızca Hareketler → Hedefler bölümündeki günlük, haftalık ve aylık hedeflere eklenir.
         </div>
       </div>
 
@@ -5823,6 +6092,20 @@ function loadTargets() {
   } catch(e) { return null; }
 }
 
+// Planlanan ekstra mesai (lufer_extra_plan — {days:{dow:'HH:MM'}}).
+// Yalnızca Hareketler → Hedefler'de kullanılır; özet, tahmini çıkış ve Analiz'i etkilemez.
+function loadExtraPlan() {
+  try {
+    var p = JSON.parse(localStorage.getItem('lufer_extra_plan') || 'null');
+    return (p && p.days && typeof p.days === 'object') ? p : null;
+  } catch(e) { return null; }
+}
+function extraPlanMinutes() {
+  var out = [0, 0, 0, 0, 0, 0, 0], p = loadExtraPlan();
+  if (p) for (var d = 0; d < 7; d++) { var m = targetToMinutes(p.days[d]); out[d] = m > 0 ? m : 0; }
+  return out;
+}
+
 // Gün numarasından kısa ad
 var DAY_SHORT = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 var DAY_FULL  = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
@@ -5838,6 +6121,12 @@ function updateTargetsButtonUI() {
     sub.textContent = parts.join(' · ');
   } else {
     sub.textContent = 'Günlük çalışma ve mola hedefleri';
+  }
+  var xp = loadExtraPlan();
+  if (xp) {
+    var xparts = [1, 2, 3, 4, 5, 6, 0].filter(function(d) { return targetToMinutes(xp.days[d]) > 0; })
+      .map(function(d) { return DAY_SHORT[d] + ' +' + xp.days[d]; });
+    if (xparts.length) sub.textContent += ' · Ekstra: ' + xparts.join(', ');
   }
 }
 
@@ -5888,6 +6177,11 @@ function openTargetsModal() {
     if (t.sunWork) { saved[0] = { work: t.sunWork, brk: t.sunBreak || '00:30' }; }
   }
 
+  // Planlanan ekstra mesai (gün bazlı)
+  var xplan = loadExtraPlan();
+  var xsaved = (xplan && xplan.days) ? xplan.days : {};
+  function xval(d) { return targetToMinutes(xsaved[d]) > 0 ? xsaved[d] : '00:00'; }
+
   // Dinamik form oluştur
   var html = '';
   activeDays.forEach(function(d, idx) {
@@ -5908,9 +6202,23 @@ function openTargetsModal() {
       + '<div><label style="display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px;">☕ Mola Süresi</label>'
       + '<input type="time" id="day-target-brk-' + d + '" value="' + curBrk + '" class="sched-input"></div>'
       + '</div>'
+      + '<div class="tg-xrow"><label class="tg-xlbl" for="day-target-extra-' + d + '">⚡ Ekstra Mesai<small>İsteğe bağlı · 00:00 = yok</small></label>'
+      + '<input type="time" id="day-target-extra-' + d + '" value="' + xval(d) + '" class="sched-input"></div>'
       + (idx < activeDays.length - 1 ? '<div style="border-bottom:1px solid var(--border);margin-top:1.25rem;"></div>' : '')
       + '</div>';
   });
+  // Mesai günü olmayan günler: yalnızca ekstra mesai planlanabilir (ör. Cumartesi mesaisi)
+  var otherDays = ORDER.filter(function(d) { return activeDays.indexOf(d) < 0; });
+  if (otherDays.length) {
+    html += '<div class="tg-other">'
+      + '<div class="tg-other-h">⚡ Diğer günlerde ekstra mesai</div>'
+      + '<div class="tg-other-d">Normalde çalışmadığın bir günde mesaiye kalmayı planlıyorsan süresini gir. Bu süre o günün hedefi olur.</div>';
+    otherDays.forEach(function(d) {
+      html += '<div class="tg-orow"><span>' + DAY_FULL[d] + '</span>'
+        + '<input type="time" id="day-target-extra-' + d + '" value="' + xval(d) + '" class="sched-input" aria-label="' + DAY_FULL[d] + ' ekstra mesai"></div>';
+    });
+    html += '</div>';
+  }
   container.innerHTML = html;
   // Aktif gün listesini container'a sakla (saveTargets için)
   container.setAttribute('data-days', JSON.stringify(activeDays));
@@ -5945,7 +6253,19 @@ function saveTargets() {
   var targets = { days: days, savedAt: new Date().toISOString() };
   try { localStorage.setItem('lufer_targets', JSON.stringify(targets)); } catch(e) {}
 
+  // Ekstra mesai planı (7 günün hepsi formda; 00:00 = plan yok)
+  var xdays = {};
+  for (var xd = 0; xd < 7; xd++) {
+    var xEl = document.getElementById('day-target-extra-' + xd);
+    if (xEl && targetToMinutes(xEl.value) > 0) xdays[xd] = xEl.value;
+  }
+  try {
+    if (Object.keys(xdays).length) localStorage.setItem('lufer_extra_plan', JSON.stringify({ days: xdays, savedAt: new Date().toISOString() }));
+    else localStorage.removeItem('lufer_extra_plan');
+  } catch(e) {}
+
   updateTargetsButtonUI();
+  if (typeof window.goalsRender === 'function') { try { window.goalsRender(true); } catch(e) {} }
   document.getElementById('targets-overlay').style.display = 'none';
   showToast('\uD83C\uDFAF Hedef saatler kaydedildi!');
 }
@@ -6013,6 +6333,8 @@ function openRangeReportModal() {
   document.getElementById('range-report-results').style.display = 'none';
   var exportBtnReset = document.getElementById('range-export-btn');
   if (exportBtnReset) exportBtnReset.style.display = 'none';
+  // Varsayılan tarihler "Bu ay" kısayoluyla aynıdır → onu seçili göster
+  _rrMode = 'month'; _rrOff = 0; _rrSync();
   document.getElementById('range-report-overlay').style.display = 'flex';
 }
 
@@ -6024,6 +6346,108 @@ function closeRangeReportModal(e) {
 function closeRangeReportModalBtn() {
   document.getElementById('range-report-overlay').style.display = 'none';
 }
+
+// ── Hızlı dönem kısayolları (Gün / Hafta / Ay + önceki/sonraki dönem) ──
+// Yalnızca tarih alanlarını doldurup generateRangeReport()'u çağırır; rapor hesabı aynen kalır.
+// İçinde bulunulan hafta/ay bugünde biter (açılıştaki "ayın 1'i – bugün" varsayılanıyla aynı),
+// böylece gelecek günlerin hedefi "Eksik Mesai"ye yazılmaz. Geçmiş dönemler tam aralıktır.
+var RR_MON   = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+var RR_MON_S = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+var RR_DAY   = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+var _rrMode = 'month', _rrOff = 0;
+
+function _rrRange(mode, off) {
+  var n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate()), from, to;
+  if (mode === 'day') {
+    from = new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); to = from;
+  } else if (mode === 'week') {
+    from = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() + 6) % 7 + off * 7);
+    to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 6);
+  } else {
+    from = new Date(t.getFullYear(), t.getMonth() + off, 1);
+    to = new Date(from.getFullYear(), from.getMonth() + 1, 0);
+  }
+  return { from: from, to: to > t ? t : to, fullTo: to };
+}
+function _rrParse(v) { var p = String(v || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
+function _rrSpan(a, b) {
+  var yr = b.getFullYear() !== new Date().getFullYear() ? ' ' + b.getFullYear() : '';
+  if (a.getTime() === b.getTime()) return a.getDate() + ' ' + RR_MON[a.getMonth()] + yr;
+  if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return a.getDate() + ' – ' + b.getDate() + ' ' + RR_MON[b.getMonth()] + yr;
+  return a.getDate() + ' ' + RR_MON_S[a.getMonth()] + ' – ' + b.getDate() + ' ' + RR_MON_S[b.getMonth()] + yr;
+}
+// En eski kayıt günü (mesai veya izin) — daha gerisine gitmenin anlamı yok
+function _rrEarliest() {
+  var m = null;
+  function scan(key) {
+    try { (JSON.parse(localStorage.getItem(key) || '[]') || []).forEach(function(r) { if (r && r.date && (!m || r.date < m)) m = r.date; }); } catch(e) {}
+  }
+  scan('mesai_records'); scan('mesai_izin_records');
+  return m;
+}
+function _rrSync() {
+  var box = document.getElementById('rr-quick');
+  if (!box) return;
+  box.querySelectorAll('.rr-pbtn').forEach(function(b) {
+    var on = b.getAttribute('data-rr') === _rrMode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  box.classList.toggle('is-custom', _rrMode === 'custom');
+  var lbl = document.getElementById('rr-label'), rel = document.getElementById('rr-rel');
+  var prev = document.getElementById('rr-prev'), next = document.getElementById('rr-next');
+  if (_rrMode === 'custom') {
+    var a = _rrParse(document.getElementById('range-start').value), b = _rrParse(document.getElementById('range-end').value);
+    lbl.textContent = (a && b && a <= b) ? _rrSpan(a, b) : 'Özel aralık';
+    rel.textContent = 'Özel aralık · Raporu Oluştur\'a dokun';
+    prev.disabled = true; next.disabled = true;
+    return;
+  }
+  var r = _rrRange(_rrMode, _rrOff), o = _rrOff;
+  if (_rrMode === 'day') {
+    lbl.textContent = r.from.getDate() + ' ' + RR_MON[r.from.getMonth()] + (r.from.getFullYear() !== new Date().getFullYear() ? ' ' + r.from.getFullYear() : '') + ' ' + RR_DAY[r.from.getDay()];
+    rel.textContent = o === 0 ? 'Bugün' : (o === -1 ? 'Dün' : (-o) + ' gün önce');
+  } else if (_rrMode === 'week') {
+    lbl.textContent = _rrSpan(r.from, r.fullTo);
+    rel.textContent = o === 0 ? 'Bu hafta · bugüne kadar' : (o === -1 ? 'Geçen hafta' : (-o) + ' hafta önce');
+  } else {
+    lbl.textContent = RR_MON[r.from.getMonth()] + ' ' + r.from.getFullYear();
+    rel.textContent = o === 0 ? 'Bu ay · bugüne kadar' : (o === -1 ? 'Geçen ay' : (-o) + ' ay önce');
+  }
+  var earliest = _rrEarliest();
+  prev.disabled = !earliest || dateKey(r.from) <= earliest;
+  next.disabled = _rrOff >= 0;
+}
+function _rrApply() {
+  var r = _rrRange(_rrMode, _rrOff);
+  document.getElementById('range-start').value = dateKey(r.from);
+  document.getElementById('range-end').value   = dateKey(r.to);
+  _rrSync();
+  generateRangeReport();
+  var res = document.getElementById('range-report-results');
+  if (res) { res.classList.remove('rr-fade'); void res.offsetWidth; res.classList.add('rr-fade'); }
+}
+function rangePreset(mode) { _rrMode = mode; _rrOff = 0; _rrApply(); }
+function rangeStep(dir) {
+  if (_rrMode === 'custom') return;
+  var next = Math.min(0, _rrOff + dir);
+  if (next === _rrOff) return;
+  _rrOff = next; _rrApply();
+}
+// Tarihler elle değiştirilirse kısayol seçimi "özel aralık"a döner
+function _rrOnManualEdit() {
+  if (_rrMode !== 'custom') {
+    var r = _rrRange(_rrMode, _rrOff);
+    if (document.getElementById('range-start').value === dateKey(r.from) &&
+        document.getElementById('range-end').value === dateKey(r.to)) return;
+    _rrMode = 'custom';
+  }
+  _rrSync();
+}
+['range-start', 'range-end'].forEach(function(id) {
+  var el = document.getElementById(id);
+  if (el) { el.addEventListener('change', _rrOnManualEdit); el.addEventListener('input', _rrOnManualEdit); }
+});
 
 function generateRangeReport() {
   var startVal = document.getElementById('range-start').value;
@@ -6090,6 +6514,16 @@ function generateRangeReport() {
       if (r.type === 'gorev-bas') { lastGorevStart = r.ts; }
       if (r.type === 'gorev-bit') { if (lastGorevStart) { gorevMs += r.ts - lastGorevStart; lastGorevStart = null; } }
     }
+    // Süren mesai (henüz çıkış yok): Özet ve Analiz gibi şu ana kadar sayılır.
+    // Aksi halde bugünün molası sayılıp çalışması sayılmaz ve net toplam yanlış düşer.
+    var isLiveDay = false;
+    if (lastIn && state && state.isWorking && state.workStart && dateStr === dateKey(new Date(state.workStart))) {
+      var nowTs = Date.now();
+      workMs += Math.max(0, nowTs - lastIn);
+      if (lastBreakStart && state.isOnBreak) breakMs += Math.max(0, nowTs - lastBreakStart);
+      if (lastGorevStart && state.isOnGorev) gorevMs += Math.max(0, nowTs - lastGorevStart);
+      isLiveDay = true;
+    }
     var netMs = Math.max(0, workMs - breakMs);
 
     // Kayıt olan günler (mesai veya izin)
@@ -6147,6 +6581,13 @@ function generateRangeReport() {
       var netMin = Math.floor(dayNetMs / 60000);
       var goalMin = dayTargetMin || 480; // hedef yoksa 8 saat varsayılan
       var netColor = netMin >= goalMin ? 'var(--green)' : '#D98080';
+      if (isLiveDay && netMin < goalMin) netColor = 'var(--amber)'; // gün henüz bitmedi
+      var liveChip = isLiveDay
+        ? '<span style="display:inline-flex;align-items:center;gap:5px;'
+          + 'background:rgba(46,204,142,.1);border:1px solid rgba(46,204,142,.35);'
+          + 'border-radius:20px;padding:3px 9px;font-size:.73rem;color:var(--green);white-space:nowrap;">'
+          + '<span style="width:6px;height:6px;border-radius:50%;background:var(--green);"></span>Devam ediyor</span>'
+        : '';
 
       // ── Kart yapısı: üst satır tarih + net, alt satır chip'ler ──
       var gorevChip = gorevMs > 0
@@ -6182,6 +6623,7 @@ function generateRangeReport() {
             + '☕ ' + toHM(breakMs) + '</span>'
         +   gorevChip
         +   izinChip
+        +   liveChip
         + '</div>'
         + '</div>';
 
@@ -7100,6 +7542,9 @@ function confirmReset() {
     'ios_hint_shown',
     'lufer_custom_colors',
     'lufer_leave_settings',
+    'lufer_targets',
+    'lufer_extra_plan',
+    'lufer_goals_collapsed',
   ];
   keys.forEach(function(k) {
     try { localStorage.removeItem(k); } catch(e) {}
@@ -7127,6 +7572,8 @@ function exportJSON() {
       lufer_last_backup:    localStorage.getItem('lufer_last_backup')    || 'null',
       lufer_custom_colors:  localStorage.getItem('lufer_custom_colors')  || 'null',
       lufer_leave_settings: localStorage.getItem('lufer_leave_settings') || 'null',
+      lufer_targets:        localStorage.getItem('lufer_targets')        || 'null',
+      lufer_extra_plan:     localStorage.getItem('lufer_extra_plan')     || 'null',
     }
   };
 
@@ -7202,6 +7649,10 @@ function importJSON(event) {
         localStorage.setItem('lufer_custom_colors', d.lufer_custom_colors);
       if (d.lufer_leave_settings !== undefined && d.lufer_leave_settings !== 'null')
         localStorage.setItem('lufer_leave_settings', d.lufer_leave_settings);
+      if (d.lufer_targets !== undefined && d.lufer_targets !== 'null')
+        localStorage.setItem('lufer_targets', d.lufer_targets);
+      if (d.lufer_extra_plan !== undefined && d.lufer_extra_plan !== 'null')
+        localStorage.setItem('lufer_extra_plan', d.lufer_extra_plan);
 
       showToast('✅ Yedek başarıyla yüklendi! Sayfa yenileniyor...');
       setTimeout(function() { location.reload(); }, 1500);
@@ -13305,6 +13756,307 @@ function showOnboardingAgain() {
     try { tabsInit(); } catch (e) {}
     try { hzUpdate(); } catch (e) {}
     setInterval(function () { try { hzUpdate(); } catch (e) {} }, 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// HEDEFLER — Hareketler sekmesinde günlük / haftalık / aylık hedef ilerlemesi.
+// Günün hedefi = Hedef Saatler'deki net çalışma (lufer_targets)
+//              + o gün için planlanan ekstra mesai (lufer_extra_plan)
+//              − izinli süre (tam gün izin → 0). Analiz'deki hedef hesabıyla aynı.
+// İlerleme = net çalışma (mola hariç), Analiz ile aynı kaynaktan (_anzBuildDays):
+// vardiya giriş gününe yazılır, devam eden oturum şu ana kadar sayılır, kayıt sorunu
+// olan günler (eksik çıkış / 16 saati aşan) düzeltilene kadar sayılmaz.
+// İzin & Mesai sekmesindeki "ekstra mesai kayıtları" çift sayım olmasın diye eklenmez.
+// Takip başlangıcından (ilk kayıt günü) önceki günler hedefe katılmaz.
+// Yalnızca okur; yazdığı tek şey panelin açık/kapalı durumu (lufer_goals_collapsed).
+// ══════════════════════════════════════════════════════════════
+(function () {
+  'use strict';
+  var COLLAPSED_KEY = 'lufer_goals_collapsed';
+  var MIN = 60000;
+  var MON = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  var MON_S = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  var DAYS = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+
+  function ic(d) { return '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+  var P = {
+    clock: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z',
+    week: 'M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z',
+    month: 'M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z',
+    target: 'M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z',
+    up: 'M215.39,163.06A8,8,0,0,1,208,168H48a8,8,0,0,1-5.66-13.66l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,215.39,163.06Z',
+    down: 'M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,48,88H208a8,8,0,0,1,5.66,13.66Z',
+    check: 'M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z',
+    dot: 'M128,80a48,48,0,1,0,48,48A48,48,0,0,0,128,80Z',
+    pencil: 'M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z'
+  };
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  // 45 dk · 8 sa · 8 sa 5 dk
+  function dur(ms) {
+    var m = Math.round(Math.max(0, ms || 0) / MIN);
+    if (m < 60) return m + ' dk';
+    var h = Math.floor(m / 60), r = m % 60;
+    return h + ' sa' + (r ? ' ' + r + ' dk' : '');
+  }
+  function clock(ms) { var d = new Date(ms); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function dLbl(d) { return d.getDate() + ' ' + MON_S[d.getMonth()]; }
+  function rangeLbl(a, b) {
+    return a.getMonth() === b.getMonth()
+      ? a.getDate() + ' – ' + b.getDate() + ' ' + MON_S[b.getMonth()]
+      : dLbl(a) + ' – ' + dLbl(b);
+  }
+  function rm() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+
+  // ── Hesap ────────────────────────────────────────────────────
+  function compute() {
+    var base = [], brk = [], anyBase = false;
+    for (var d = 0; d < 7; d++) {
+      var t = _anzTargetsFor(d);
+      base.push(t ? t.workMin : 0); brk.push(t ? (t.breakMin || 0) : 0);
+      if (t) anyBase = true;
+    }
+    var extra = extraPlanMinutes();
+    var anyExtra = extra.some(function (x) { return x > 0; });
+    if (!anyBase && !anyExtra) return { empty: true };
+
+    var days = _anzBuildDays().days;
+    var todayK = dateKey(), workK = todayK, first = null, liveD = null;
+    Object.keys(days).forEach(function (k) {
+      if (first === null || k < first) first = k;
+      if (days[k].live) { liveD = days[k]; workK = k; }
+    });
+    var clip = first && first < todayK ? first : todayK;
+
+    var izinBy = {};
+    _anzLoadArr('mesai_izin_records').forEach(function (z) { if (z.date) (izinBy[z.date] = izinBy[z.date] || []).push(z); });
+
+    function dayT(k, dow) {
+      if (k < clip) return null;
+      var b = base[dow] * MIN, x = extra[dow] * MIN;
+      if (!b && !x) return null;
+      var zs = izinBy[k] || [], off = 0;
+      for (var i = 0; i < zs.length; i++) {
+        if (!zs[i].start || !zs[i].end) return { b: 0, x: 0, t: 0, leave: 'full' };
+        off += _anzSpanMs(zs[i].start, zs[i].end);
+      }
+      // Saatlik izin önce normal mesaiden düşer, artanı ekstradan
+      var b2 = Math.max(0, b - off), x2 = Math.max(0, x - Math.max(0, off - b));
+      return { b: b2, x: x2, t: b2 + x2, leave: off > 0 ? 'part' : null };
+    }
+    function netOf(k) { var D = days[k]; return (D && !D.flag) ? D.netMs : 0; }
+
+    function period(from, to) {
+      var r = { t: 0, b: 0, x: 0, done: 0, pastT: 0, pastDone: 0, curT: 0, curDone: 0, remDays: 0, workDays: 0 };
+      for (var dt = new Date(from); dt <= to; dt = _anzAddDays(dt, 1)) {
+        var k = dateKey(dt), T = dayT(k, dt.getDay()), n = netOf(k), tt = T ? T.t : 0;
+        r.done += n;
+        if (T) { r.t += T.t; r.b += T.b; r.x += T.x; if (T.t > 0) r.workDays++; }
+        if (k < workK) { r.pastT += tt; r.pastDone += n; }
+        else if (k === workK) { r.curT = tt; r.curDone = n; if (tt > n) r.remDays++; }
+        else if (tt > 0) r.remDays++;
+      }
+      // Plana göre fark: geçmiş günlerin farkı + bugünkü fazla (bugünün eksiği henüz "geride" sayılmaz)
+      r.balance = (r.pastDone - r.pastT) + Math.max(0, r.curDone - r.curT);
+      r.plan = r.pastT + r.curT;               // bugünün sonunda varılması gereken nokta
+      r.need = Math.max(0, r.t - r.done);
+      r.perDay = r.remDays ? r.need / r.remDays : 0;
+      return r;
+    }
+
+    var wd = _anzParse(workK), dow = wd.getDay();
+    var wFrom = _anzAddDays(wd, -((dow + 6) % 7)), wTo = _anzAddDays(wFrom, 6);
+    var mFrom = new Date(wd.getFullYear(), wd.getMonth(), 1), mTo = new Date(wd.getFullYear(), wd.getMonth() + 1, 0);
+    var D = days[workK];
+    return {
+      empty: false, anyExtra: anyExtra, clip: clip,
+      day: { k: workK, date: wd, dow: dow, T: dayT(workK, dow), done: netOf(workK), flag: !!(D && D.flag),
+             live: !!liveD, breakMs: D ? D.breakMs : 0, brkT: brk[dow] * MIN, isToday: workK === todayK },
+      week: period(wFrom, wTo), wFrom: wFrom, wTo: wTo,
+      month: period(mFrom, mTo), mFrom: mFrom
+    };
+  }
+
+  // ── Görünüm ──────────────────────────────────────────────────
+  function bar(done, t, b, x, mark, label) {
+    var pct = t > 0 ? Math.min(1, done / t) : 0;
+    var w = pct * 100;
+    if (done > 0 && w < 2.5) w = 2.5;
+    var split = (x > 0 && t > 0) ? b / t : 1;                 // normal → ekstra sınırı (hedef içinde)
+    var splitIn = pct > 0 ? Math.min(100, split / pct * 100) : 100; // aynı sınır, dolgu içinde
+    return '<div class="gl-bar" role="progressbar" aria-label="' + label + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct * 100) + '">'
+      + '<div class="gl-track">'
+      + (x > 0 && t > 0 ? '<div class="gl-xzone" style="left:' + (split * 100).toFixed(2) + '%"></div>' : '')
+      + '<div class="gl-fill" style="width:' + w.toFixed(2) + '%;--gl-split:' + splitIn.toFixed(2) + '%"></div>'
+      + '</div>'
+      + (mark != null && mark > 0.005 && mark < 0.995 ? '<div class="gl-mark" style="left:' + (mark * 100).toFixed(2) + '%"></div>' : '')
+      + '</div>';
+  }
+  function head(cls, icon, title, sub, pctTxt) {
+    return '<div class="gl-row ' + cls + '"><div class="gl-top"><div class="gl-name"><span class="gl-ic">' + ic(P[icon]) + '</span>'
+      + '<div style="min-width:0"><div class="gl-t">' + title + '</div><div class="gl-s">' + sub + '</div></div></div>'
+      + '<div class="gl-pct">' + pctTxt + '</div></div>';
+  }
+  function pctTxt(done, t) { return t > 0 ? '%' + Math.floor(Math.min(999, done / t * 100)) : '—'; }
+  function nums(done, t, x) {
+    return '<div class="gl-nums"><span class="gl-done">' + dur(done) + '</span><span class="gl-of">/ ' + dur(t) + '</span>'
+      + (x > 0 ? '<span class="gl-xchip">+' + dur(x) + ' ekstra</span>' : '') + '</div>';
+  }
+  function st(kind, txt) {
+    var i = { up: 'up', down: 'down', eq: 'dot', ok: 'check' }[kind];
+    return '<span class="gl-st ' + kind + '">' + ic(P[i]) + txt + '</span>';
+  }
+
+  function dayRow(c) {
+    var d = c.day, T = d.T, sub = (d.isToday ? 'Bugün' : 'Vardiya') + ' · ' + dLbl(d.date) + ' ' + DAYS[d.dow];
+    if (!T || T.leave === 'full') {
+      var why = T ? 'Tam gün izin — hedef düşüldü' : 'Bu gün için hedef ya da ekstra mesai planı yok';
+      return head('is-off', 'clock', 'Günlük', sub, '—')
+        + '<div class="gl-nums"><span class="gl-done">' + dur(d.done) + '</span><span class="gl-note">' + (d.done > 0 ? 'çalışıldı' : (T ? 'izinli gün' : 'hedefsiz gün')) + '</span></div>'
+        + bar(0, 0, 0, 0, null, 'Günlük hedef')
+        + '<div class="gl-meta"><span>' + why + '</span></div></div>';
+    }
+    var done = d.done, ok = done >= T.t, meta;
+    if (d.flag) {
+      meta = '<span>Bu günün kaydında sorun var — Analiz\'de düzeltilince sayılır</span>';
+    } else if (ok) {
+      var over = done - T.t;
+      meta = st('ok', 'Günlük hedef tamam') + (over >= MIN ? '<span><b>+' + dur(over) + '</b> fazla</span>' : '');
+    } else {
+      var rem = T.t - done, right = '';
+      if (d.live && typeof state !== 'undefined' && state.isWorking) {
+        var fin = Date.now() + rem + Math.max(0, d.brkT - d.breakMs);
+        right = '<span>' + (T.x > 0 ? 'Ekstra dahil bitiş' : 'Tahmini bitiş') + ' <b>' + clock(fin) + '</b></span>';
+      }
+      meta = '<span>Kalan <b>' + dur(rem) + '</b></span>' + right;
+    }
+    if (T.leave === 'part') sub += ' · saatlik izin düşüldü';
+    return head(ok ? 'is-done' : '', 'clock', 'Günlük', sub, pctTxt(done, T.t))
+      + nums(done, T.t, T.x) + bar(done, T.t, T.b, T.x, null, 'Günlük hedef') + '<div class="gl-meta">' + meta + '</div></div>';
+  }
+
+  function periodRow(r, kind, title, sub, icon) {
+    if (!(r.t > 0)) {
+      return head('is-off', icon, title, sub, '—')
+        + '<div class="gl-nums"><span class="gl-done">' + dur(r.done) + '</span><span class="gl-note">' + (kind === 'week' ? 'bu hafta' : 'bu ay') + ' hedef yok</span></div>'
+        + bar(0, 0, 0, 0, null, title + ' hedef') + '</div>';
+    }
+    var ok = r.done >= r.t, left, right = '';
+    if (ok) {
+      left = st('ok', (kind === 'week' ? 'Haftalık' : 'Aylık') + ' hedef tamam');
+      if (r.done - r.t >= MIN) right = '<span><b>+' + dur(r.done - r.t) + '</b> fazla</span>';
+    } else {
+      var bal = r.balance;
+      left = Math.abs(bal) < 5 * MIN ? st('eq', 'Planda') : (bal > 0 ? st('up', dur(bal) + ' önde') : st('down', dur(-bal) + ' geride'));
+      right = r.remDays
+        ? '<span>' + r.remDays + ' gün · günde <b>' + dur(r.perDay) + '</b></span>'
+        : '<span>Kalan <b>' + dur(r.need) + '</b></span>';
+    }
+    return head(ok ? 'is-done' : '', icon, title, sub, pctTxt(r.done, r.t))
+      + nums(r.done, r.t, r.x)
+      + bar(r.done, r.t, r.b, r.x, ok ? null : r.plan / r.t, title + ' hedef')
+      + '<div class="gl-meta">' + left + right + '</div></div>';
+  }
+
+  function panelHtml(c) {
+    if (c.empty) {
+      return '<div class="gl-empty"><div class="gl-empty-ic">' + ic(P.target) + '</div>'
+        + '<div class="gl-empty-t">Henüz hedef belirlemedin</div>'
+        + '<div class="gl-empty-d">Günlük çalışma hedefini ve istersen ekstra mesai planını gir; günlük, haftalık ve aylık ilerlemen burada görünsün.</div>'
+        + '<button type="button" class="gl-cta" onclick="openTargetsModal()">' + ic(P.target) + ' Hedef Saatlerini Ayarla</button></div>';
+    }
+    var m = c.month, mSub = MON[c.mFrom.getMonth()] + ' · ' + m.workDays + ' iş günü';
+    if (c.clip > dateKey(c.mFrom)) mSub += ' · takip ' + dLbl(_anzParse(c.clip)) + '\'dan';
+    var hasMark = !(c.week.done >= c.week.t) || !(m.done >= m.t);
+    return dayRow(c)
+      + periodRow(c.week, 'week', 'Haftalık', rangeLbl(c.wFrom, c.wTo), 'week')
+      + periodRow(m, 'month', 'Aylık', mSub, 'month')
+      + '<div class="gl-foot"><div class="gl-legend">'
+      + (c.anyExtra ? '<span class="gl-lg"><i></i>Normal</span><span class="gl-lg"><i class="x"></i>Ekstra mesai</span>' : '')
+      + (hasMark ? '<span class="gl-lg"><i class="m"></i>Bugün sonu planı</span>' : '')
+      + '</div><button type="button" class="gl-edit" onclick="openTargetsModal()">' + ic(P.pencil) + ' Hedefleri düzenle</button></div>';
+  }
+
+  function peekHtml(c) {
+    if (c.empty) return 'Ayarlanmadı';
+    var T = c.day.T, out = [];
+    out.push((c.day.isToday ? 'Bugün ' : 'Vardiya ') + (T && T.t > 0 ? '<b>' + pctTxt(c.day.done, T.t) + '</b>' : '—'));
+    if (c.month.t > 0) out.push('Ay <b>' + pctTxt(c.month.done, c.month.t) + '</b>');
+    return out.join(' · ');
+  }
+
+  // ── Panel ────────────────────────────────────────────────────
+  var lastHtml = '', lastPeek = '', animTimer = null;
+  function isCollapsed() { try { return localStorage.getItem(COLLAPSED_KEY) !== '0'; } catch (e) { return true; } }
+
+  function render(anim) {
+    var panel = document.getElementById('goals-panel');
+    var wrap = document.getElementById('goals-panel-wrap');
+    var peek = document.getElementById('goals-peek');
+    if (!panel || !wrap) return;
+    var c;
+    try { c = compute(); } catch (e) { return; }
+    var pk = peekHtml(c);
+    if (peek && pk !== lastPeek) { peek.innerHTML = pk; lastPeek = pk; }
+    if (wrap.classList.contains('collapsed') && !anim) return;
+    var html = panelHtml(c);
+    if (anim || html !== lastHtml) { panel.innerHTML = html; lastHtml = html; }
+    if (anim && !rm()) {
+      panel.classList.remove('gl-anim'); void panel.offsetWidth; panel.classList.add('gl-anim');
+      clearTimeout(animTimer);
+      animTimer = setTimeout(function () { panel.classList.remove('gl-anim'); }, 1200);
+    }
+  }
+  window.goalsRender = render;
+
+  window.toggleGoalsPanel = function () {
+    var wrap = document.getElementById('goals-panel-wrap');
+    var hd = document.getElementById('goals-toggle');
+    if (!wrap || !hd) return;
+    var collapsed = !wrap.classList.contains('collapsed');
+    if (!collapsed) render(true);           // önce içerik, sonra açılış animasyonu
+    wrap.classList.toggle('collapsed', collapsed);
+    hd.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    try { localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0'); } catch (e) {}
+  };
+
+  function start() {
+    var wrap = document.getElementById('goals-panel-wrap');
+    var hd = document.getElementById('goals-toggle');
+    if (!wrap || !hd) return;
+    var collapsed = isCollapsed();
+    wrap.style.transition = 'none';
+    wrap.classList.toggle('collapsed', collapsed);
+    hd.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    void wrap.offsetWidth;
+    wrap.style.transition = '';
+    render(false);
+    if (!collapsed) render(true);
+    setInterval(function () { if (!document.hidden) render(false); }, 15000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) render(false); });
+
+    // Giriş / çıkış / mola / görev ve sekme değişiminde hemen güncelle
+    var _sync = window.syncUI;
+    if (typeof _sync === 'function') {
+      window.syncUI = function () {
+        var r = _sync.apply(this, arguments);
+        try { render(false); } catch (e) {}
+        return r;
+      };
+    }
+    var _tab = window.switchTab;
+    if (typeof _tab === 'function') {
+      window.switchTab = function (name) {
+        var r = _tab.apply(this, arguments);
+        if (name === 'work') { try { render(false); } catch (e) {} }
+        return r;
+      };
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

@@ -1,4 +1,4 @@
-const CACHE = 'mesai-v28';
+const CACHE = 'mesai-v31';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
