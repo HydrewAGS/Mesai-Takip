@@ -1,8 +1,16 @@
-const CACHE = 'mesai-v4';
+const CACHE = 'mesai-v28';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll([
+    './', './index.html',
+    './img/empty-state.svg',
+    './img/izin-empty.svg',
+    './img/clock-accent.svg',
+    './img/achievement.svg',
+    './img/agenda-empty.svg',
+    './img/analiz-empty.svg'
+  ])));
 });
 
 self.addEventListener('activate', e => {
