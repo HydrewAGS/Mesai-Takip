@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Gizlilik Politikası · Lüfer Mesai Takip</title>
+<meta name="description" content="Lüfer Mesai Takip uygulamasının gizlilik politikası: verilerin nerede tutulduğu, Google Drive yedeğinin nasıl çalıştığı ve hangi dış hizmetlerin kullanıldığı.">
+<meta name="theme-color" content="#0B1929">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { --bg: #0B1929; --surface: #12243A; --text: #E8EEF5; --muted: #A9B7C8; --amber: #F2A93B; --border: rgba(255,255,255,.12); }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #EEF2F7; --surface: #FFFFFF; --text: #13233A; --muted: #4A5B70; --amber: #9A5B00; --border: rgba(19,35,58,.14); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 56px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 8px; }
+  .app { color: var(--amber); font-weight: 700; font-size: .9rem; letter-spacing: .4px; text-transform: uppercase; margin: 0 0 6px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 8px; }
+  .date { color: var(--muted); font-size: .9rem; margin: 0; }
+  h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+  p, li { color: var(--text); }
+  ul { padding-left: 1.25rem; }
+  li { margin: 6px 0; }
+  .muted { color: var(--muted); }
+  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin: 16px 0; }
+  .box p { margin: 0; }
+  a { color: var(--amber); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 4px; }
+  code { font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; font-size: .9em; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; word-break: break-all; }
+  footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="app">Lüfer Mesai Takip</p>
+    <h1>Gizlilik Politikası</h1>
+    <p class="date">Son güncelleme: 17 Aralık 2026</p>
+  </header>
+
+  <div class="box">
+    <p><b>Kısaca:</b> Mesai kayıtların yalnızca kendi cihazında tutulur. Uygulamanın bir sunucusu yoktur ve geliştirici kayıtlarını göremez. Google Drive yedeğini açarsan yedekler doğrudan <b>senin</b> Google Drive'ına gider.</p>
+  </div>
+
+  <h2>1. Hangi veriler, nerede tutulur?</h2>
+  <p>Uygulamaya girdiğin giriş-çıkış, mola, görev, izin ve ekstra mesai kayıtları, ajanda notları, hedefler, mesai saatleri, tema ve renk tercihleri ile başarımlar, kullandığın cihazdaki tarayıcının yerel depolama alanında (localStorage) saklanır.</p>
+  <ul>
+    <li>Bu veriler geliştiriciye ya da herhangi bir sunucuya gönderilmez.</li>
+    <li>Hesap açman, ad, telefon ya da e-posta vermen gerekmez.</li>
+    <li>Tarayıcı verilerini silersen ya da cihaz değiştirirsen kayıtlar kaybolabilir. Bu yüzden düzenli yedek almanı öneririz.</li>
+  </ul>
+
+  <h2>2. Dosya olarak yedekleme</h2>
+  <p>"Yedeği Dışa Aktar" ve "Paylaş" seçenekleri, verilerini içeren bir JSON dosyası oluşturur. Bu dosyanın nereye kaydedileceğine ya da kime gönderileceğine yalnızca sen karar verirsin.</p>
+
+  <h2>3. Google Drive yedeği (isteğe bağlı)</h2>
+  <p>Veri Sağlığı ekranından Google Drive'a bağlanırsan uygulama, yedeğini senin Google Drive'ındaki <b>Lüfer Mesai Yedek</b> klasörüne kaydeder. Bu özellik tamamen isteğe bağlıdır.</p>
+  <ul>
+    <li><b>İstenen izin:</b> yalnızca <code>https://www.googleapis.com/auth/drive.file</code>. Bu izinle uygulama yalnızca kendi oluşturduğu yedek dosyalarını ve klasörü görebilir, okuyabilir ve güncelleyebilir. Drive'ındaki diğer dosyalarına erişemez.</li>
+    <li><b>Veri akışı:</b> Yedek dosyası tarayıcından doğrudan Google'a gönderilir. Arada geliştiriciye ait bir sunucu yoktur; geliştirici dosyalarını göremez ve onlara erişemez.</li>
+    <li><b>Google'dan alınan bilgiler:</b> Bağlandığın hesabın e-posta adresi ve adı, uygulamada hangi hesaba bağlı olduğunu göstermek için yalnızca kendi cihazında saklanır. Google'ın verdiği erişim belirteci yalnızca o oturum boyunca (en fazla yaklaşık 1 saat) cihazında tutulur.</li>
+    <li><b>Saklama:</b> Uygulama, cihaz başına günde bir yedek dosyası tutar ve klasörde en yeni 10 yedeği bırakır. Daha eski yedekler Drive'ın çöp kutusuna taşınır; Google bunları yaklaşık 30 gün sonra kalıcı olarak siler. Drive'dan geri yükleme yapmadan önce cihazdaki mevcut veriler güvenlik için ayrıca yedeklenir (en yeni 3 tanesi tutulur).</li>
+    <li><b>Bağlantıyı kesme:</b> Uygulamada Veri Sağlığı → Bağlantıyı kes seçeneğini kullanabilirsin. Erişimi tamamen kaldırmak için Google hesabında <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Üçüncü taraf uygulamalar ve hizmetler</a> sayfasından Lüfer Mesai Takip'i kaldırabilirsin. Drive'daki yedek dosyaların sen silene kadar kalır.</li>
+  </ul>
+  <p>Lüfer Mesai Takip'in Google API'lerinden aldığı bilgileri kullanması ve başka uygulamalara aktarması, Sınırlı Kullanım (Limited Use) şartları dahil olmak üzere <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a> kurallarına uygundur. Google'dan alınan veriler reklam için kullanılmaz, satılmaz ve kimseyle paylaşılmaz.</p>
+
+  <h2>4. Kullanılan dış hizmetler</h2>
+  <ul>
+    <li><b>Google Analytics:</b> Uygulamanın kaç kişi tarafından ve hangi cihaz/tarayıcı türleriyle açıldığını anlamak için anonim kullanım istatistikleri toplar (sayfa görüntüleme, yaklaşık konum, cihaz ve tarayıcı bilgisi gibi). Mesai kayıtların, notların ya da yedeklerin Google Analytics'e gönderilmez. Ayrıntılar için <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Gizlilik Politikası</a>'na bakabilirsin.</li>
+    <li><b>Google Fonts:</b> Yazı tipleri Google sunucularından yüklenir; bu sırada tarayıcın Google'a standart bir istek (IP adresi ve tarayıcı bilgisi) gönderir.</li>
+    <li><b>cdnjs (Cloudflare):</b> Excel dosyası oluşturan kütüphane bu servisten yüklenir. Kayıtların bu servise gönderilmez; Excel dosyası cihazında oluşturulur.</li>
+    <li><b>Google Identity Services ve Google Drive API:</b> Yalnızca Google Drive yedeğini kullandığında devreye girer (bkz. madde 3).</li>
+  </ul>
+
+  <h2>5. Verilerini silme</h2>
+  <ul>
+    <li>Cihazdaki tüm verileri Ayarlar → Tüm Verileri Sıfırla ile silebilirsin.</li>
+    <li>Drive'daki yedekleri Google Drive'ındaki <b>Lüfer Mesai Yedek</b> klasöründen silebilirsin.</li>
+  </ul>
+
+  <h2>6. Değişiklikler</h2>
+  <p>Bu politika değişirse güncel hali bu sayfada yayımlanır ve üstteki tarih güncellenir.</p>
+
+  <h2>7. İletişim</h2>
+  <p>Soruların için uygulamanın GitHub sayfasında bir kayıt (issue) açabilirsin: <a href="https://github.com/HydrewAGS/Mesai-Takip/issues" target="_blank" rel="noopener">github.com/HydrewAGS/Mesai-Takip</a></p>
+
+  <footer>
+    <p>© Hasan İZGİ — Lüfer Mesai Takip · <a href="./">Uygulamaya dön</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const CACHE = 'mesai-v31';
+const CACHE = 'mesai-v33';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -22,6 +22,11 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  // Google Drive yedeği ve Google girişi istekleri (ve tüm POST/PATCH yüklemeleri) doğrudan ağa gider,
+  // önbelleğe yazılmaz. Fontlar ve Excel kütüphanesi eskisi gibi çevrimdışı için önbelleğe alınır.
+  if (e.request.method !== 'GET') return;
+  const host = new URL(e.request.url).hostname;
+  if (host === 'www.googleapis.com' || host === 'accounts.google.com' || host === 'oauth2.googleapis.com' || host === 'content.googleapis.com') return;
   // Ağ öncelikli: bağlantı varsa her zaman en güncel dosyayı çek ve cache'i tazele.
   // Offline ise en son başarıyla indirilen sürümü göster.
   e.respondWith(
