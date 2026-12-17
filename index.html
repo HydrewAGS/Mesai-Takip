@@ -15434,6 +15434,12 @@ function showOnboardingAgain() {
 .gd-chip { display: inline-block; font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; border: 1px solid var(--border); color: var(--muted); }
 .gd-chip.me { color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, transparent); }
 .gd-empty { margin: 0; font-size: .84rem; color: var(--muted); text-align: center; padding: 12px 0; }
+/* V33.2: günlük otomatik yedek anahtarı */
+.gd-auto { align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); min-height: 56px; }
+.gd-auto .lv-sw-t { flex: 1; min-width: 0; }
+.gd-auto .lv-sw-t b { font-size: .86rem; }
+.gd-auto .lv-sw-t small { font-size: .74rem; }
+.gd-meta i { font-style: normal; font-weight: 500; color: var(--green); }
 </style>
 <script>
 /* ── V33: GOOGLE DRIVE YEDEĞİ ──
@@ -15470,7 +15476,7 @@ function showOnboardingAgain() {
     empty: 'Henüz yedeklenecek kayıt yok.',
     http: 'Google Drive isteği başarısız oldu. Biraz sonra tekrar dene.'
   };
-  var GD = { tok: null, exp: 0, client: null, gis: null, busy: '', busyId: '', view: 'main', list: null, err: '', pending: null };
+  var GD = { tok: null, exp: 0, client: null, gis: null, busy: '', busyId: '', view: 'main', list: null, err: '', pending: null, auto: 0 };
   var _pend = null;
 
   function $(id) { return document.getElementById(id); }
@@ -15682,7 +15688,7 @@ function showOnboardingAgain() {
     return ensureTok(false).then(function (tok) {
       return upload(tok, 'day').then(function (f) {
         var now = Date.now();
-        patchMeta({ lastAt: now, lastName: f && f.name });
+        patchMeta({ lastAt: now, lastName: f && f.name, lastAuto: GD.auto ? 1 : 0, autoErr: '' });
         try { localStorage.setItem('lufer_last_backup', String(now)); } catch (e) {}
         listBackups(tok).then(refresh, function () {});
         return f;
@@ -15764,7 +15770,10 @@ function showOnboardingAgain() {
     } else if (GD.view === 'list') {
       h += listHtml();
     } else {
-      h += '<div class="gd-meta"><span>Son Drive yedeği</span><b>' + (m.lastAt ? whenTxt(m.lastAt) : 'Henüz yok') + '</b></div>';
+      h += '<div class="gd-meta"><span>Son Drive yedeği</span><b>' + (m.lastAt ? whenTxt(m.lastAt) + (m.lastAuto ? ' <i>· otomatik</i>' : '') : 'Henüz yok') + '</b></div>';
+      h += '<label class="lv-switch gd-auto" for="gd-auto"><span class="lv-sw-t"><b>Her gün otomatik yedekle</b><small>Günün ilk girişinde yedek Drive\'a alınır. Google penceresi bir an açılıp kapanabilir.</small></span>' +
+        '<input type="checkbox" id="gd-auto"' + (m.auto !== false ? ' checked' : '') + ' onchange="gdAutoSet(this.checked)"><span class="lv-sw" aria-hidden="true"></span></label>';
+      if (m.auto !== false && m.autoErr) h += '<p class="gd-err" id="gd-auto-err">' + ic('warning') + '<span>Son otomatik yedek alınamadı: ' + esc(m.autoErr) + '</span></p>';
       var o = newestOther();
       if (o) h += '<p class="gd-hint">' + ic('info') + '<span>Drive\'da başka bir cihazdan alınmış daha dolu bir yedek var (' + esc(o.appProperties.n) + ' mesai kaydı, ' + fileDate(o) + '). Yeni telefondaysan önce <b>Geri yükle</b>\'yi kullan.</span></p>';
       h += '<div class="gd-acts">' + btn('gdBackupNow()', 'btn-primary', 'cloud-arrow-up', 'Yedekle', 'backup') +
@@ -15901,6 +15910,83 @@ function showOnboardingAgain() {
       }, 1500);
       return r;
     };
+  }
+
+  /* ── V33.2: Her gün otomatik Drive yedeği ──
+     Sunucusuz bir web uygulaması kapalıyken belirli bir saatte Drive'a yazamaz: Google izni en çok ~1 saat
+     geçerlidir ve yenilemek için kullanıcı dokunuşu gerekir. Bu yüzden günlük yedek, günün ilk "Giriş"
+     dokunuşunda (o gün giriş yoksa "Çıkış" onayında) alınır. Geçerli izin varsa uygulama açılınca sessizce alınır.
+     lufer_gdrive içine eklenen alanlar: auto (false = kapalı; yoksa açık), autoTry {d,n,stop}, autoErr, lastAuto. */
+  function autoOn() { var m = meta(); return connected() && !!m && m.auto !== false; }
+  function autoDue() {
+    if (!autoOn() || GD.busy || !navigator.onLine || !hasData()) return false;
+    var m = meta() || {}, t = dayKey();
+    if (m.lastAt && dayKey(new Date(m.lastAt)) === t) return false;   // bugün zaten yedek alınmış (elle ya da otomatik)
+    var a = m.autoTry;
+    return !(a && a.d === t && (a.stop || a.n >= 2));                  // günde en çok 2 deneme; kapatılırsa o gün bir daha sorulmaz
+  }
+  function autoMark(stop) {
+    var m = meta() || {}, t = dayKey();
+    var a = m.autoTry && m.autoTry.d === t ? m.autoTry : { d: t, n: 0 };
+    a.n = (a.n || 0) + 1;
+    if (stop) a.stop = 1;
+    patchMeta({ autoTry: a });
+  }
+  function autoRun(gesture) {
+    try {
+      if (!autoDue()) return;
+      if (!tokValid()) {
+        if (!gesture) return;
+        // Google penceresi yalnızca dokunuşun içinde ve kütüphane hazırsa açılabilir
+        if (!gisReady()) { loadGis().catch(function () {}); return; }
+        if (navigator.userActivation && !navigator.userActivation.isActive) return;   // kısayol gibi dokunuşsuz çağrı
+      }
+      GD.auto = 1;
+      run('backup', doBackup(), function () {
+        GD.auto = 0;
+        toast('✅ Günlük yedek Google Drive\'a alındı');
+      }, function (e) {
+        GD.auto = 0;
+        var c = e && e.code;
+        GD.err = '';
+        if (c !== 'offline') {
+          autoMark(c === 'closed' || c === 'denied' || c === 'quota' || c === 'scope' || c === 'empty');
+          if (c !== 'closed' && c !== 'denied' && c !== 'empty') patchMeta({ autoErr: (e && e.message) || ERR.http });
+        }
+        refresh();
+        if (c === 'quota') toast('⚠️ ' + ERR.quota);
+      });
+    } catch (e) { GD.auto = 0; }
+  }
+  // Uygulama açılınca / öne gelince: izin geçerliyse sessizce yedekle, değilse Google kütüphanesini hazırla
+  function autoWake() {
+    try {
+      if (document.hidden || !autoDue()) return;
+      if (tokValid()) autoRun(false);
+      else loadGis().catch(function () {});
+    } catch (e) {}
+  }
+  window.gdAutoSet = function (on) {
+    var m = meta();
+    if (!m || !m.on) return;
+    patchMeta({ auto: !!on, autoErr: '' });
+    var er = $('gd-auto-err'); if (er) er.remove();
+    toast(on ? 'Günlük otomatik yedek açıldı' : 'Günlük otomatik yedek kapatıldı');
+    if (on) autoWake();
+  };
+  ['clockIn', 'clockOut'].forEach(function (fn) {
+    var orig = window[fn];
+    if (typeof orig !== 'function') return;
+    window[fn] = function () {
+      var r = orig.apply(this, arguments);
+      autoRun(true);
+      return r;
+    };
+  });
+  if (enabled()) {
+    document.addEventListener('visibilitychange', autoWake);
+    window.addEventListener('online', autoWake);
+    setTimeout(autoWake, 2500);
   }
 })();
 </script>
