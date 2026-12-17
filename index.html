@@ -2078,6 +2078,19 @@ body.light-mode .gl-cta { color: #fff; }
 .hol-n small { font-size: .74rem; color: var(--muted); }
 .hol-du { font-size: .76rem; color: var(--muted); white-space: nowrap; font-weight: 600; }
 .hol-foot { font-size: .76rem; color: var(--muted); line-height: 1.5; margin: 0; }
+.hol-intro { font-size: .82rem; color: var(--muted); line-height: 1.5; margin: 0; }
+.hol-intro b { color: var(--text); }
+.hol-gh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.hol-gh .hol-h { margin-top: 0; }
+.hol-all { background: none; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font: inherit; font-size: .76rem; font-weight: 600; padding: 6px 14px; min-height: 38px; cursor: pointer; }
+.hol-all:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.hol-sw-list { display: flex; flex-direction: column; gap: 6px; }
+.hol-row { align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); min-height: 56px; }
+.hol-rt { flex: 1; min-width: 0; }
+.hol-rt b { display: block; font-size: .86rem; line-height: 1.3; color: var(--text); }
+.hol-rt small { display: block; font-size: .74rem; color: var(--muted); margin-top: 2px; }
+.hol-it:not(.on) .hol-d b { color: var(--muted); }
+.hol-on { font-style: normal; font-weight: 600; color: var(--green); }
 
 /* Ay karnesi */
 .kr-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2334,7 +2347,7 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
     <span style="font-size:1.1rem;"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V208Zm-31.38-94.36-29.84-2.31-11.43-26.5a8,8,0,0,0-14.7,0l-11.43,26.5-29.84,2.31a8,8,0,0,0-4.47,14.14l22.52,18.59-6.86,27.71a8,8,0,0,0,11.82,8.81L128,167.82l25.61,15.07a8,8,0,0,0,11.82-8.81l-6.86-27.71,22.52-18.59a8,8,0,0,0-4.47-14.14Zm-32.11,23.6a8,8,0,0,0-2.68,8.09l3.5,14.12-13.27-7.81a8,8,0,0,0-8.12,0l-13.27,7.81,3.5-14.12a8,8,0,0,0-2.68-8.09l-11.11-9.18,14.89-1.15a8,8,0,0,0,6.73-4.8l6-13.92,6,13.92a8,8,0,0,0,6.73,4.8l14.89,1.15Z"/></svg></span>
     <div>
       <div style="font-weight:600;">Resmi Tatiller</div>
-      <div style="font-size:.75rem;color:var(--muted);margin-top:1px;" id="hol-row-sub">Hedeften düşülüyor</div>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:1px;" id="hol-row-sub">Hedeften düşülmüyor</div>
     </div>
   </button>
 
@@ -4433,7 +4446,7 @@ function renderDayDetail(dateStr) {
     const goalMin = getTargetMinutesForDate(dateStr);
     const netDoneMin = Math.floor(Math.max(0, workMs - breakMs) / 60000);
     const hasWork = workMs > 0;
-    const _holD = holidayInfo(dateStr);
+    const _holD = holidayDeductInfo(dateStr);
     if (hasWork && _holD && !_holD.half) {
       goalBar.textContent      = 'Genel tatilde çalışma · ' + toHM(Math.max(0, workMs - breakMs));
       goalBar.style.background = 'rgba(167,139,250,.12)';
@@ -6461,8 +6474,9 @@ function extraPlanMinutes() {
 }
 
 // ── RESMİ TATİLLER (2429 sayılı Kanun; dini bayramlar Diyanet takvimi) ──
-// Tam gün tatilde günün hedefi 0, arifede (13:00'ten sonrası tatil) yarısıdır.
-// Ayarlar → Resmi Tatiller'den kapatılabilir: lufer_holiday_settings = {"deduct":false}.
+// Kullanıcının Ayarlar → Resmi Tatiller'de AÇTIĞI tatillerde günün hedefi 0, arifede (13:00'ten sonrası
+// tatil) yarısıdır. Varsayılan: hiçbiri hedeften düşülmez. Seçim tatil türüne göredir, her yıl geçerlidir.
+// lufer_holiday_settings = {"v":2,"on":{"29ekim":true,"kurban-1":true,...}}  (eski {"deduct":false} / yok = hiçbiri)
 var TR_HOL_FIXED = {
   '01-01': 'Yılbaşı',
   '04-23': 'Ulusal Egemenlik ve Çocuk Bayramı',
@@ -6478,24 +6492,28 @@ var TR_HOL_RELIGIOUS = {
   2026: ['2026-03-20', '2026-05-27'],
   2027: ['2027-03-09', '2027-05-16']
 };
+var TR_HOL_FIXED_KEY = {
+  '01-01': 'yilbasi', '04-23': '23nisan', '05-01': '1mayis', '05-19': '19mayis',
+  '07-15': '15temmuz', '08-30': '30agustos', '10-29': '29ekim'
+};
 var TR_HOL_LAST_YEAR = 2027;
 var _holCache = {};
 function _holYear(y) {
   if (_holCache[y]) return _holCache[y];
   var m = {};
-  Object.keys(TR_HOL_FIXED).forEach(function (k) { m[y + '-' + k] = { name: TR_HOL_FIXED[k], half: false }; });
-  m[y + '-10-28'] = { name: 'Cumhuriyet Bayramı Arifesi', half: true };
+  Object.keys(TR_HOL_FIXED).forEach(function (k) { m[y + '-' + k] = { name: TR_HOL_FIXED[k], half: false, keys: [TR_HOL_FIXED_KEY[k]] }; });
+  m[y + '-10-28'] = { name: 'Cumhuriyet Bayramı Arifesi', half: true, keys: ['29ekim-arife'] };
   var r = TR_HOL_RELIGIOUS[y];
   if (r) {
-    [[r[0], 3, 'Ramazan Bayramı'], [r[1], 4, 'Kurban Bayramı']].forEach(function (b) {
+    [[r[0], 3, 'Ramazan Bayramı', 'ramazan'], [r[1], 4, 'Kurban Bayramı', 'kurban']].forEach(function (b) {
       var q = b[0].split('-'), d0 = new Date(+q[0], +q[1] - 1, +q[2]);
       var ar = new Date(d0); ar.setDate(ar.getDate() - 1);
       var ak = dateKey(ar);
-      if (!m[ak]) m[ak] = { name: b[2] + ' Arifesi', half: true };
+      if (!m[ak]) m[ak] = { name: b[2] + ' Arifesi', half: true, keys: [b[3] + '-arife'] };
       for (var i = 0; i < b[1]; i++) {
         var d = new Date(d0); d.setDate(d.getDate() + i);
-        var k = dateKey(d), nm = b[2] + ' ' + (i + 1) + '. gün';
-        m[k] = (m[k] && !m[k].half) ? { name: m[k].name + ' · ' + nm, half: false } : { name: nm, half: false };
+        var k = dateKey(d), nm = b[2] + ' ' + (i + 1) + '. gün', bk = b[3] + '-' + (i + 1);
+        m[k] = (m[k] && !m[k].half) ? { name: m[k].name + ' · ' + nm, half: false, keys: m[k].keys.concat([bk]) } : { name: nm, half: false, keys: [bk] };
       }
     });
   }
@@ -6509,16 +6527,34 @@ function holidayInfo(ds) {
   if (!y) return null;
   return _holYear(y)[ds] || null;
 }
-function holidayDeductOn() {
+// Hedeften düşülen tatil türleri ({anahtar:true}); ayar metni değişmedikçe önbellekten döner
+var _holOnRaw, _holOnMap = {};
+function holidayOnMap() {
+  var raw = null;
+  try { raw = localStorage.getItem('lufer_holiday_settings'); } catch (e) {}
+  if (raw === _holOnRaw) return _holOnMap;
+  _holOnRaw = raw; _holOnMap = {};
   try {
-    var hs = JSON.parse(localStorage.getItem('lufer_holiday_settings') || 'null');
-    return !(hs && hs.deduct === false);
-  } catch (e) { return true; }
+    var hs = JSON.parse(raw || 'null');
+    if (hs && hs.on && typeof hs.on === 'object') Object.keys(hs.on).forEach(function (k) { if (hs.on[k] === true) _holOnMap[k] = true; });
+  } catch (e) {}
+  return _holOnMap;
 }
-// Günün hedef dakikasına resmi tatil indirimi uygula (tam gün → 0, arife → yarısı)
+// Bu tatil (holidayInfo sonucu) hedeften düşülüyor mu? Çakışan tatillerde biri açıksa yeter.
+function holidayDeducts(h) {
+  if (!h || !h.keys) return false;
+  var on = holidayOnMap();
+  for (var i = 0; i < h.keys.length; i++) if (on[h.keys[i]]) return true;
+  return false;
+}
+// Tarihteki tatil hedeften düşülüyorsa bilgisini, değilse null döndürür
+function holidayDeductInfo(ds) { var h = holidayInfo(ds); return holidayDeducts(h) ? h : null; }
+// En az bir tatil türü hedeften düşülüyor mu
+function holidayDeductOn() { var on = holidayOnMap(); for (var k in on) if (on[k]) return true; return false; }
+// Günün hedef dakikasına resmi tatil indirimi uygula (yalnızca açık tatillerde: tam gün → 0, arife → yarısı)
 function holidayTargetMin(ds, min) {
-  if (min == null || !holidayDeductOn()) return min;
-  var h = holidayInfo(ds);
+  if (min == null) return min;
+  var h = holidayDeductInfo(ds);
   if (!h) return min;
   return h.half ? Math.round(min / 2) : 0;
 }
@@ -6721,8 +6757,8 @@ function getTargetMinutesForDay(dow) {
 // Bugünün gün tipini belirle ve uygun hedefleri döndür (resmi tatilde: tam gün → yok, arife → yarısı)
 function getTodayTargets() {
   var r = _getTodayTargetsBase();
-  if (!r || !holidayDeductOn()) return r;
-  var h = holidayInfo(dateKey());
+  if (!r) return r;
+  var h = holidayDeductInfo(dateKey());
   if (!h) return r;
   if (!h.half) return null;
   return { workMin: Math.round(r.workMin / 2), breakMin: r.breakMin ? Math.round(r.breakMin / 2) : r.breakMin };
@@ -14350,7 +14386,7 @@ function showOnboardingAgain() {
     function dayT(k, dow) {
       if (k < clip) return null;
       var b = base[dow] * MIN, x = extra[dow] * MIN;
-      var hol = (typeof holidayInfo === 'function' && holidayDeductOn()) ? holidayInfo(k) : null;
+      var hol = (typeof holidayDeductInfo === 'function') ? holidayDeductInfo(k) : null;
       if (hol) { if (hol.half) b = Math.round(b / 2); else { b = 0; x = 0; } }
       if (!b && !x) return null;
       var zs = izinBy[k] || [], off = 0;
@@ -14612,7 +14648,7 @@ function showOnboardingAgain() {
 <div id="print-area"></div>
 <script>
 /* ── V32: VERİ SAĞLIĞI · RESMİ TATİLLER · AY KARNESİ · GERİ AL · ÇIKIŞ HATIRLATMA · KISAYOLLAR ──
-   Yeni localStorage anahtarı yalnızca lufer_holiday_settings ({deduct:false} = tatiller hedeften düşülmez).
+   Yeni localStorage anahtarı yalnızca lufer_holiday_settings ({v:2,on:{anahtar:true}} = yalnızca açılan tatiller hedeften düşülür).
    Diğer her şey mevcut anahtarları okur; silme/çıkış işlemleri asıl fonksiyonlarla yapılır. */
 (function () {
   'use strict';
@@ -14958,9 +14994,30 @@ function showOnboardingAgain() {
     return l.length ? l[0] : null;
   }
   function daysUntil(d) { return Math.round((dayStart(d) - dayStart(Date.now())) / 864e5); }
+  // Tatil türleri (ayar penceresi). Anahtarlar _holYear'deki keys ile aynı olmalı.
+  var HOL_CAT = [
+    ['Sabit tatiller', [
+      ['yilbasi', 'Yılbaşı'], ['23nisan', 'Ulusal Egemenlik ve Çocuk Bayramı'], ['1mayis', 'Emek ve Dayanışma Günü'],
+      ['19mayis', 'Atatürk\u2019ü Anma, Gençlik ve Spor Bayramı'], ['15temmuz', 'Demokrasi ve Millî Birlik Günü'],
+      ['30agustos', 'Zafer Bayramı'], ['29ekim-arife', 'Cumhuriyet Bayramı Arifesi', 1], ['29ekim', 'Cumhuriyet Bayramı']
+    ]],
+    ['Ramazan Bayramı', [['ramazan-arife', 'Arife', 1], ['ramazan-1', '1. gün'], ['ramazan-2', '2. gün'], ['ramazan-3', '3. gün']]],
+    ['Kurban Bayramı', [['kurban-arife', 'Arife', 1], ['kurban-1', '1. gün'], ['kurban-2', '2. gün'], ['kurban-3', '3. gün'], ['kurban-4', '4. gün']]]
+  ];
+  var HOL_ALL = [];
+  HOL_CAT.forEach(function (g) { g[1].forEach(function (it) { HOL_ALL.push(it[0]); }); });
+  function holOnCount() { var on = holidayOnMap(), n = 0; HOL_ALL.forEach(function (k) { if (on[k]) n++; }); return n; }
+  function holSave(on) {
+    var o = {};
+    Object.keys(on).forEach(function (k) { if (on[k]) o[k] = true; });
+    try { localStorage.setItem('lufer_holiday_settings', JSON.stringify({ v: 2, on: o })); } catch (e) {}
+  }
+  function holOnCopy() { var on = holidayOnMap(), c = {}; Object.keys(on).forEach(function (k) { c[k] = on[k]; }); return c; }
   function holRowUpdate() {
     var sub = $('hol-row-sub');
-    if (sub) sub.textContent = holidayDeductOn() ? 'Hedeften düşülüyor' : 'Hedeften düşülmüyor';
+    if (!sub) return;
+    var n = holOnCount();
+    sub.textContent = n === 0 ? 'Hedeften düşülmüyor' : (n === HOL_ALL.length ? 'Tümü hedeften düşülüyor' : n + ' tatil günü hedeften düşülüyor');
   }
   function calNextHol() {
     var el = $('cal-next-hol');
@@ -14974,35 +15031,83 @@ function showOnboardingAgain() {
   function holRender() {
     var body = $('hol-body');
     if (!body) return;
-    var on = holidayDeductOn();
-    var h = '<label class="lv-switch" for="hol-deduct"><input type="checkbox" id="hol-deduct"' + (on ? ' checked' : '') + ' onchange="v32HolToggle(this.checked)">' +
-      '<span class="lv-sw" aria-hidden="true"></span><span class="lv-sw-t"><b>Resmi tatilleri hedeften düş</b>' +
-      '<small>Tam gün tatilde o günün hedefi sıfırlanır, arifede yarıya iner. Hedefler, Analiz, takvim ve Tarih Aralığı Raporu buna göre hesaplanır. Tatilde çalışırsan süre "genel tatilde çalışma" olarak görünür.</small></span></label>';
-    var list = holList(new Date(), 366), lastY = (typeof TR_HOL_LAST_YEAR === 'number') ? TR_HOL_LAST_YEAR : 2027;
-    h += '<div class="hol-h">Önümüzdeki 12 ay</div><div class="hol-list">';
-    list.forEach(function (x) {
-      var du = daysUntil(x.d);
-      h += '<div class="hol-it' + (x.h.half ? ' half' : '') + '"><span class="hol-d"><b>' + x.d.getDate() + '</b><small>' + MON_S[x.d.getMonth()] + '</small></span>' +
-        '<span class="hol-n"><b>' + esc(x.h.name) + '</b><small>' + DAYS[x.d.getDay()] + (x.h.half ? ' · 13:00\'ten sonra' : '') + (x.d.getDay() === 0 || x.d.getDay() === 6 ? ' · hafta sonu' : '') + '</small></span>' +
+    var on = holidayOnMap();
+    // Her tatil türünün sıradaki tarihi
+    var next = {};
+    holList(new Date(), 400).forEach(function (x) { (x.h.keys || []).forEach(function (k) { if (!next[k]) next[k] = x.d; }); });
+    var h = '<p class="hol-intro">Hangi resmi tatillerde çalışmadığını seç. <b>Açtığın</b> tatillerde o günün hedefi sıfırlanır, arifede yarıya iner; <b>kapalı</b> olanlar normal iş günü sayılır. Seçimin her yıl için geçerli. Hedefler, Analiz, takvim, Ay Karnesi ve Tarih Aralığı Raporu buna göre hesaplanır.</p>';
+    HOL_CAT.forEach(function (g, gi) {
+      h += '<div class="hol-gh"><span class="hol-h">' + esc(g[0]) + '</span><button type="button" class="hol-all" id="hol-g-' + gi + '" onclick="v32HolGroup(' + gi + ')">' + (holGroupAll(gi) ? 'Tümünü kapat' : 'Tümünü aç') + '</button></div><div class="hol-sw-list">';
+      g[1].forEach(function (it) {
+        var k = it[0], d = next[k], sub = [];
+        if (d) sub.push(d.getDate() + ' ' + MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '') + ' ' + DAYS[d.getDay()]);
+        else sub.push('Tarihi henüz eklenmedi');
+        if (it[2]) sub.push('13:00\'ten sonra');
+        h += '<label class="lv-switch hol-row" for="hol-k-' + k + '"><span class="hol-rt"><b>' + esc(it[1]) + '</b><small>' + sub.join(' · ') + '</small></span>' +
+          '<input type="checkbox" id="hol-k-' + k + '"' + (on[k] ? ' checked' : '') + ' onchange="v32HolSet(\'' + k + '\', this.checked)">' +
+          '<span class="lv-sw" aria-hidden="true"></span></label>';
+      });
+      h += '</div>';
+    });
+    var lastY = (typeof TR_HOL_LAST_YEAR === 'number') ? TR_HOL_LAST_YEAR : 2027;
+    h += '<div class="hol-h">Önümüzdeki 12 ay</div><div class="hol-list" id="hol-up">' + holUpHtml() + '</div>';
+    if (new Date().getFullYear() + 1 > lastY) h += '<p class="hol-foot">' + (lastY + 1) + ' dini bayram tarihleri güncellemeyle eklenecek; şimdilik yalnızca sabit tatiller listeleniyor.</p>';
+    h += '<p class="hol-foot">Hedeften düşülen bir tatilde çalışırsan süre "genel tatilde çalışma" olarak görünür. Kamu çalışanlarına verilen ek idari izinler özel sektörü bağlamaz; şirketin izin verdiyse İzinler sekmesinden "İdari İzin" olarak ekleyebilirsin.</p>';
+    body.innerHTML = h;
+  }
+  function holGroupAll(gi) { var on = holidayOnMap(); return HOL_CAT[gi][1].every(function (it) { return on[it[0]]; }); }
+  function holUpHtml() {
+    var h = '';
+    holList(new Date(), 366).forEach(function (x) {
+      var du = daysUntil(x.d), dd = holidayDeducts(x.h);
+      h += '<div class="hol-it' + (x.h.half ? ' half' : '') + (dd ? ' on' : '') + '"><span class="hol-d"><b>' + x.d.getDate() + '</b><small>' + MON_S[x.d.getMonth()] + '</small></span>' +
+        '<span class="hol-n"><b>' + esc(x.h.name) + '</b><small>' + DAYS[x.d.getDay()] + (x.h.half ? ' · 13:00\'ten sonra' : '') + (x.d.getDay() === 0 || x.d.getDay() === 6 ? ' · hafta sonu' : '') +
+        ' · ' + (dd ? '<em class="hol-on">hedeften düşülüyor</em>' : 'normal iş günü') + '</small></span>' +
         '<span class="hol-du">' + (du === 0 ? 'Bugün' : du === 1 ? 'Yarın' : du + ' gün') + '</span></div>';
     });
-    h += '</div>';
-    if (new Date().getFullYear() + 1 > lastY) h += '<p class="hol-foot">' + (lastY + 1) + ' dini bayram tarihleri güncellemeyle eklenecek; şimdilik yalnızca sabit tatiller listeleniyor.</p>';
-    h += '<p class="hol-foot">Kamu çalışanlarına verilen ek idari izinler özel sektörü bağlamaz; şirketin izin verdiyse İzinler sekmesinden "İdari İzin" olarak ekleyebilirsin.</p>';
-    body.innerHTML = h;
+    return h;
+  }
+  // Pencere açıkken yalnızca değişen yerleri günceller (liste yeniden çizilmez; kaydırma ve odak yerinde kalır)
+  function holSync() {
+    var on = holidayOnMap();
+    HOL_ALL.forEach(function (k) { var el = $('hol-k-' + k); if (el && el.checked !== !!on[k]) el.checked = !!on[k]; });
+    HOL_CAT.forEach(function (g, gi) { var b = $('hol-g-' + gi); if (b) b.textContent = holGroupAll(gi) ? 'Tümünü kapat' : 'Tümünü aç'; });
+    var up = $('hol-up'); if (up) up.innerHTML = holUpHtml();
+  }
+  function holChanged(msg) { holRowUpdate(); refreshAll(); holSync(); calNextHol(); if (msg) toast(msg); }
+  function holLabel(k) {
+    for (var i = 0; i < HOL_CAT.length; i++) for (var j = 0; j < HOL_CAT[i][1].length; j++) {
+      var it = HOL_CAT[i][1][j];
+      if (it[0] === k) return i === 0 ? it[1] : HOL_CAT[i][0] + ' ' + (it[1] === 'Arife' ? 'Arifesi' : it[1]);
+    }
+    return k;
   }
   window.openHolidays = function () {
     var sp = $('settings-panel'); if (sp) sp.style.display = 'none';
     holRender(); openOv('hol-overlay');
   };
   window.closeHolidays = function () { closeOv('hol-overlay'); };
+  window.v32HolSet = function (k, on) {
+    if (HOL_ALL.indexOf(k) < 0) return;
+    var m = holOnCopy();
+    if (on) m[k] = true; else delete m[k];
+    holSave(m);
+    holChanged(holLabel(k) + (on ? ' hedeften düşülecek' : ' normal iş günü sayılacak'));
+  };
+  window.v32HolGroup = function (gi, on) {
+    var g = HOL_CAT[gi]; if (!g) return;
+    if (typeof on !== 'boolean') on = !holGroupAll(gi);
+    var m = holOnCopy();
+    g[1].forEach(function (it) { if (on) m[it[0]] = true; else delete m[it[0]]; });
+    holSave(m);
+    holChanged(g[0] + (on ? ': tümü hedeften düşülecek' : ': hiçbiri hedeften düşülmeyecek'));
+  };
+  // Eski tek düğme (geriye dönük): hepsini aç / kapat
   window.v32HolToggle = function (on) {
-    try {
-      if (on) localStorage.removeItem('lufer_holiday_settings');
-      else localStorage.setItem('lufer_holiday_settings', JSON.stringify({ deduct: false }));
-    } catch (e) {}
-    holRowUpdate(); refreshAll();
-    toast(on ? 'Resmi tatiller hedeften düşülecek' : 'Resmi tatiller hedeften düşülmeyecek');
+    var m = {};
+    if (on) HOL_ALL.forEach(function (k) { m[k] = true; });
+    holSave(m);
+    holChanged(on ? 'Tüm resmi tatiller hedeften düşülecek' : 'Resmi tatiller hedeften düşülmeyecek');
   };
   if (typeof window.renderCalendar === 'function') {
     var _rc = window.renderCalendar;
@@ -15017,7 +15122,7 @@ function showOnboardingAgain() {
         if (el) {
           if (h) {
             el.innerHTML = ic('calendar-star') + '<span><b>Resmi tatil:</b> ' + esc(h.name) + (h.half ? ' (13:00\'ten sonra)' : '') +
-              (holidayDeductOn() ? (h.half ? ' · hedef yarıya indi' : ' · bu günün hedefi yok') : '') + '</span>';
+              (holidayDeducts(h) ? (h.half ? ' · hedef yarıya indi' : ' · bu günün hedefi yok') : ' · normal iş günü sayılıyor') + '</span>';
             el.hidden = false;
           } else { el.hidden = true; el.innerHTML = ''; }
         }
