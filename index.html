@@ -412,6 +412,11 @@
     transition: color .3s ease;
   }
   .exit-progress-pct.goal-reached { color: var(--green); }
+  .exit-leave {
+    display: inline-flex; align-items: center; gap: 4px; min-width: 0;
+    font-size: .7rem; line-height: 1.2; font-weight: 600; color: var(--muted); white-space: nowrap;
+  }
+  .exit-leave[hidden] { display: none; }
   .exit-progress-track {
     position: relative;
     width: 100%;
@@ -1969,6 +1974,34 @@ body.light-mode .gl-cta { color: #fff; }
 .rr-nav-rel { font-size: .7rem; color: var(--muted); margin-top: 1px; }
 .rr-quick.is-custom .rr-nav-label { color: var(--muted); }
 #range-report-results.rr-fade { animation: rrFade .28s ease both; }
+/* V36: izin (mavi) ve görevlendirme (sarı) ayrı görünür; renkler İzinler sekmesiyle aynı */
+.rr-iz { --rc: #5bbcff; }
+.rr-gv { --rc: #FBBF24; }
+body.light-mode .rr-iz { --rc: #0A66A3; }
+body.light-mode .rr-gv { --rc: #7A5200; }
+.rr-chip {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%;
+  padding: 3px 9px; border-radius: 20px; font-size: .73rem; white-space: nowrap; font-variant-numeric: tabular-nums;
+  color: var(--rc); background: color-mix(in srgb, var(--rc) 12%, transparent); border: 1px solid color-mix(in srgb, var(--rc) 30%, transparent);
+}
+.rr-chip svg, .rr-lv svg { flex-shrink: 0; }
+.rr-chip.rr-wrap { white-space: normal; border-radius: 12px; }
+.rr-chip.rr-wrap span { min-width: 0; overflow-wrap: anywhere; }
+.rr-lv {
+  display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; padding: 7px 12px; border-radius: 8px; font-size: .78rem;
+  color: var(--rc); background: color-mix(in srgb, var(--rc) 6%, transparent); border: 1px solid color-mix(in srgb, var(--rc) 22%, transparent);
+}
+.rr-lv b { font-weight: 600; }
+.rr-lv > span { font-size: .72rem; color: var(--muted); margin-left: auto; min-width: 0; overflow-wrap: anywhere; }
+.rr-only {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px;
+  background: color-mix(in srgb, var(--rc) 5%, transparent); border: 1px solid color-mix(in srgb, var(--rc) 20%, transparent);
+}
+.rr-only-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .87rem; font-weight: 700; color: var(--rc); }
+.rr-only-h b { font-family: monospace; white-space: nowrap; }
+.summary-card.rr-tot { flex: 1; min-width: 0; text-align: center; background: color-mix(in srgb, var(--rc) 7%, transparent); border-color: color-mix(in srgb, var(--rc) 35%, transparent); }
+.summary-card.rr-tot[hidden] { display: none; }
+.rr-tot .s-label, .rr-tot .s-value { color: var(--rc); }
 /* Dar ekranda tarih kutuları sütundan taşmasın */
 #rr-quick + div > div { min-width: 0; }
 #range-start, #range-end { min-width: 0; }
@@ -1981,6 +2014,64 @@ body.light-mode .gl-cta { color: #fff; }
   #range-report-results.rr-fade { animation: none; }
   .rr-pbtn, .rr-nav-btn { transition: none; }
 }
+</style>
+<style id="v37-style">
+/* V37: izin renkleri (gün akışı, takvim, rapor), izin süzgeci, çok günlü izin formu */
+.tl2-k-izin { --c: #4FB3FF; }
+.tl2-k-gv { --c: #FBBF24; }
+body.light-mode .tl2-k-izin { --c: #0A66A3; }
+body.light-mode .tl2-k-gv { --c: #7A5200; }
+.tl2-block.tl2-k-izin, .tl2-block.tl2-k-gv { background: repeating-linear-gradient(135deg, var(--c) 0 5px, color-mix(in srgb, var(--c) 45%, transparent) 5px 10px); }
+.tl2-legend.has-lv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tl2-lv { padding-bottom: 12px; }
+.tl2-lv .tl2-dur { color: var(--c); }
+.rr-nt { --rc: #A5B4FC; }
+.rr-wr { --rc: var(--red); }
+body.light-mode .rr-nt { --rc: #4338CA; }
+#cal-lv-card[hidden], #cal-tot-card[hidden] { display: none; }
+#cal-lv-card { border-color: color-mix(in srgb, var(--rc) 40%, transparent) !important; }
+#cal-lv-card .s-label, #cal-lv-card .s-value { color: var(--rc); }
+.cal-lv-grp { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+/* İzin listesi süzgeci */
+.lv-filter { display: flex; gap: 8px; align-items: center; margin-bottom: .7rem; flex-wrap: wrap; }
+.lv-filter[hidden] { display: none; }
+.lv-filter .select-wrapper { flex: 1 1 0; min-width: 0; }
+.lv-filter .select-wrapper:first-child { flex-grow: 1.4; }
+.lv-filter .form-select { min-height: 44px; font-size: .84rem; text-overflow: ellipsis; }
+.lv-filter .form-select.on { border-color: var(--amber); }
+.lv-fsum { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .78rem; color: var(--muted); }
+.lv-fsum b { color: var(--text); }
+.lv-fclr { background: none; border: 0; color: var(--amber); font: inherit; font-weight: 600; min-height: 44px; padding: 0 4px; cursor: pointer; }
+.lv-fnone { text-align: center; color: var(--muted); font-size: .85rem; padding: 1.2rem 0; }
+/* Çok günlü izin */
+#modal-date-row.one { grid-template-columns: 1fr; }
+#modal-date-row > .form-group { min-width: 0; }
+#modal-date, #modal-date-end { min-width: 0; }
+@media (max-width: 430px) { #modal-date-row:not(.one) .form-input { padding: 9px 8px; font-size: .84rem; } }
+.lv-days { display: flex; flex-direction: column; gap: 8px; }
+.lv-days[hidden] { display: none; }
+.lv-dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; max-height: 194px; overflow-y: auto; }
+.lv-day {
+  min-height: 44px; min-width: 0; padding: 4px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+  font: 600 .78rem/1.2 'Inter', sans-serif; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.lv-day small { font-weight: 500; font-size: .68rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-day[aria-pressed="false"] { border-style: dashed; background: transparent; }
+.lv-day[aria-pressed="false"] span { text-decoration: line-through; }
+/* Uzun form kısa ekranda taşmasın: başlık ve düğmeler sabit, orta bölüm kayar */
+#tracking-modal .modal-box { display: flex; flex-direction: column; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); }
+#tracking-modal .modal-header, #tracking-modal .modal-footer { flex-shrink: 0; }
+#tracking-modal .modal-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#tracking-modal .modal-body > * { flex-shrink: 0; }
+body.light-mode { --cg-ok: #17603F; --cg-mid: #6B4A00; }
+body.light-mode .izin-tip-btn.active { color: #FFFFFF; }
+/* + düğmesi bu pencerelerin düğmelerini örtmesin */
+body:has(#tracking-modal.open) #fab-main-btn, body:has(#range-report-overlay[style*="flex;"]) #fab-main-btn { visibility: hidden; }
+.lv-day[aria-pressed="true"] { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--text); }
+.lv-day:focus-visible, .lv-fclr:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.lv-dsum { font-size: .78rem; color: var(--muted); line-height: 1.45; }
+.lv-dsum b { color: var(--text); }
+#confirm-alt-btn[hidden] { display: none; }
 </style>
 <style id="v32-style">
 /* ── V32: resmi tatil, veri sağlığı, karne, geri al, çıkış hatırlatma, devirli izin ── */
@@ -2013,6 +2104,16 @@ body.light-mode .gl-cta { color: #fff; }
 .lv-switch input:checked + .lv-sw { background: color-mix(in srgb, var(--green) 28%, var(--panel)); border-color: var(--green); }
 .lv-switch input:checked + .lv-sw::after { transform: translateX(18px); background: var(--green); }
 .lv-switch input:focus-visible + .lv-sw { outline: 2px solid var(--amber); outline-offset: 2px; }
+.set-sw { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-radius: 8px; background: none; color: var(--text); text-align: left; cursor: pointer; transition: background .15s; }
+.set-sw:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.set-sw[aria-checked="true"] .lv-sw { background: color-mix(in srgb, var(--green) 28%, var(--panel)); border-color: var(--green); }
+.set-sw[aria-checked="true"] .lv-sw::after { transform: translateX(18px); background: var(--green); }
+@media (hover: hover) { .set-sw:hover { background: var(--panel); } }
+.set-sw-ic { font-size: 1.1rem; line-height: 1; flex: none; }
+.set-sw-t { flex: 1; min-width: 0; max-width: 230px; }
+.set-sw-t b { display: block; font-size: .88rem; font-weight: 600; color: var(--text); }
+.set-sw-t small { display: block; font-size: .75rem; color: var(--muted); line-height: 1.35; margin-top: 1px; }
+.rr-ct { background: color-mix(in srgb, var(--muted) 12%, transparent); border-color: color-mix(in srgb, var(--muted) 35%, transparent); color: var(--muted); }
 .lv-sw-t b { display: block; font-size: .9rem; color: var(--text); }
 .lv-sw-t small { display: block; font-size: .76rem; color: var(--muted); line-height: 1.45; margin-top: 2px; }
 .lv-bal-row { display: grid; grid-template-columns: 44px 1fr 1.25fr; gap: 8px; }
@@ -2350,6 +2451,11 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
       <div style="font-size:.75rem;color:var(--muted);margin-top:1px;" id="hol-row-sub">Hedeften düşülmüyor</div>
     </div>
   </button>
+  <button type="button" class="set-sw" id="brk-add-sw" role="switch" aria-checked="true" aria-describedby="brk-add-sub" onclick="brkAddSet(brkSkipOn())">
+    <span class="set-sw-ic"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,120,64Zm32,0a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,152,64Zm96,56v8a40,40,0,0,1-37.51,39.91,96.59,96.59,0,0,1-27,40.09H208a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H56.54A96.3,96.3,0,0,1,24,136V88a8,8,0,0,1,8-8H208A40,40,0,0,1,248,120ZM200,96H40v40a80.27,80.27,0,0,0,45.12,72h69.76A80.27,80.27,0,0,0,200,136Zm32,24a24,24,0,0,0-16-22.62V136a95.78,95.78,0,0,1-1.2,15A24,24,0,0,0,232,128Z"/></svg></span>
+    <span class="set-sw-t"><b>Kullanılmayan Molayı Nete Ekle</b><small id="brk-add-sub">Artan mola süresi çalışma sayılıyor</small></span>
+    <span class="lv-sw" aria-hidden="true"></span>
+  </button>
 
   <div style="height:1px;background:var(--border);margin:4px 8px;"></div>
   <button onclick="showOnboardingAgain()" style="
@@ -2451,6 +2557,7 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
         <div class="exit-progress-wrap">
           <div class="exit-progress-meta">
             <span class="exit-progress-label">İlerleme</span>
+            <span class="exit-leave" id="exit-inline-leave" hidden></span>
             <span class="exit-progress-pct" id="exit-inline-progress-pct">0%</span>
           </div>
           <div class="exit-progress-track"><div class="exit-progress-fill" id="exit-inline-progress-fill"></div></div>
@@ -2581,7 +2688,7 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
     <div class="cal-legend" aria-label="Takvim işaretleri">
       <span><i class="cl-dot" style="background:var(--green)"></i>Hedef tamam</span>
       <span><i class="cl-dot" style="background:var(--amber)"></i>Kısmen</span>
-      <span><i class="cl-dot" style="background:#5bbcff"></i>Yalnızca izin</span>
+      <span><i class="cl-dot" style="background:#5bbcff"></i>İzin / görevl.</span>
       <span><i class="cl-hol"></i>Resmi tatil</span>
     </div>
     <div id="cal-next-hol" class="cal-next-hol" role="button" tabindex="0" onclick="openHolidays()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openHolidays();}"></div>
@@ -2618,6 +2725,14 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
         <div class="summary-card">
           <div class="s-label">Görev Süresi</div>
           <div class="s-value" id="cal-s-gorev" style="color:#6DA4E0;">--:--</div>
+        </div>
+        <div class="summary-card rr-iz" id="cal-lv-card" hidden>
+          <div class="s-label" id="cal-lv-label">İzin</div>
+          <div class="s-value" id="cal-s-leave">--:--</div>
+        </div>
+        <div class="summary-card" id="cal-tot-card" hidden>
+          <div class="s-label">Toplam (Dahil)</div>
+          <div class="s-value" id="cal-s-total">--:--</div>
         </div>
       </div>
 
@@ -2666,6 +2781,7 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
         </div>
         <button class="btn btn-primary btn-sm lv-add" onclick="openTrackingModal('izin')">+ İzin Ekle</button>
       </div>
+      <div id="lv-filter" class="lv-filter" hidden></div>
       <div id="izin-list" class="tracking-list"></div>
     </div>
 
@@ -2741,15 +2857,22 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
         <div class="form-group">
           <label class="form-label">Tür</label>
           <div class="select-wrapper">
-            <select id="modal-type" class="form-select"></select>
+            <select id="modal-type" class="form-select" onchange="lvRangeRender()"></select>
           </div>
         </div>
 
-        <!-- Tarih -->
-        <div class="form-group">
-          <label class="form-label">Tarih</label>
-          <input type="date" id="modal-date" class="form-input">
+        <!-- Tarih (izinde başlangıç + bitiş; ekstra mesaide tek tarih) -->
+        <div class="form-row" id="modal-date-row">
+          <div class="form-group">
+            <label class="form-label" for="modal-date" id="modal-date-lbl">Tarih</label>
+            <input type="date" id="modal-date" class="form-input" onchange="lvRangeChange('s')">
+          </div>
+          <div class="form-group" id="modal-date-end-group">
+            <label class="form-label" for="modal-date-end">Bitiş</label>
+            <input type="date" id="modal-date-end" class="form-input" onchange="lvRangeChange('e')">
+          </div>
         </div>
+        <div class="lv-days" id="lv-days-box" hidden></div>
 
         <!-- İzin Süresi Tipi (sadece izin kayıtlarında görünür) -->
         <div class="form-group" id="izin-sure-tipi-group" style="display:none;">
@@ -2767,11 +2890,11 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
         <div class="form-row" id="modal-saat-row">
           <div class="form-group">
             <label class="form-label">Başlangıç Saati</label>
-            <input type="time" id="modal-start" class="form-input">
+            <input type="time" id="modal-start" class="form-input" onchange="lvRangeRender()">
           </div>
           <div class="form-group">
             <label class="form-label">Bitiş Saati</label>
-            <input type="time" id="modal-end" class="form-input">
+            <input type="time" id="modal-end" class="form-input" onchange="lvRangeRender()">
           </div>
         </div>
 
@@ -3076,8 +3199,9 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
     <!-- Sonuçlar -->
     <div id="range-report-results" style="display:none;">
       <!-- Üst aksiyon satırı: Excel butonu, günlük listeyi kaydırmadan erişilebilir (kapatma zaten üst köşede ve alt kısımda var) -->
-      <div style="display:flex; padding:1.25rem 1.25rem 0;">
-        <button id="range-export-btn" class="btn btn-secondary" onclick="exportRangeReportExcel()" style="display:none; width:100%;"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg> Excel'e Aktar</button>
+      <div style="display:flex; gap:8px; padding:1.25rem 1.25rem 0;">
+        <button id="range-export-btn" class="btn btn-secondary" onclick="exportRangeReportExcel()" style="display:none; flex:1; min-width:0;"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg> Excel'e Aktar</button>
+        <button id="range-pdf-btn" class="btn btn-secondary" onclick="exportRangeReportPdf()" style="display:none; flex:1; min-width:0;"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M214.67,72H200V40a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8V72H41.33C27.36,72,16,82.77,16,96v80a8,8,0,0,0,8,8H56v32a8,8,0,0,0,8,8H192a8,8,0,0,0,8-8V184h32a8,8,0,0,0,8-8V96C240,82.77,228.64,72,214.67,72ZM72,48H184V72H72ZM184,208H72V160H184Zm40-40H200V152a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v16H32V96c0-4.41,4.19-8,9.33-8H214.67c5.14,0,9.33,3.59,9.33,8Zm-24-52a12,12,0,1,1-12-12A12,12,0,0,1,200,116Z"/></svg> PDF İndir</button>
       </div>
 
       <!-- Günlük liste -->
@@ -3107,7 +3231,7 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
             <div class="s-value" id="range-total-break" style="color:var(--green);">--</div>
           </div>
           <div class="summary-card red" style="text-align:center;">
-            <div class="s-label">Net (İzin Dahil)</div>
+            <div class="s-label" id="range-net-label">Net (İzin Dahil)</div>
             <div class="s-value" id="range-total-net">--</div>
           </div>
           <div class="summary-card" style="text-align:center;">
@@ -3116,10 +3240,14 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
           </div>
         </div>
         <!-- İzin toplamı (varsa) -->
-        <div id="range-izin-section" style="display:none; margin-top:.6rem;">
-          <div class="summary-card" style="text-align:center; border-color:rgba(91,188,255,.35); background:rgba(91,188,255,.07);">
-            <div class="s-label" style="color:#5bbcff;"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor"><path d="M240,126.63A112.44,112.44,0,0,0,51.75,53.75a111.56,111.56,0,0,0-35.7,72.88A16,16,0,0,0,32,144h88v56a32,32,0,0,0,64,0,8,8,0,0,0-16,0,16,16,0,0,1-32,0V144h88a16,16,0,0,0,16-17.37ZM32,128l0,0a96.15,96.15,0,0,1,76.2-85.89C96.48,58,81.85,86.11,80.17,128Zm64.15,0c1.39-30.77,10.53-52.81,18.3-66.24A106.44,106.44,0,0,1,128,43.16a106.31,106.31,0,0,1,13.52,18.6C154.8,84.7,159,109.28,159.82,128Zm79.65,0c-1.68-41.89-16.31-70-28-85.94A96.07,96.07,0,0,1,224,128Z"/></svg> İzin Süresi</div>
-            <div class="s-value" id="range-total-izin" style="color:#5bbcff;">--</div>
+        <div id="range-izin-section" style="display:none; gap:.6rem; margin-top:.6rem;">
+          <div class="summary-card rr-tot rr-iz" id="range-izin-card" hidden>
+            <div class="s-label"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M240,126.63A112.44,112.44,0,0,0,51.75,53.75a111.56,111.56,0,0,0-35.7,72.88A16,16,0,0,0,32,144h88v56a32,32,0,0,0,64,0,8,8,0,0,0-16,0,16,16,0,0,1-32,0V144h88a16,16,0,0,0,16-17.37ZM32,128l0,0a96.15,96.15,0,0,1,76.2-85.89C96.48,58,81.85,86.11,80.17,128Zm64.15,0c1.39-30.77,10.53-52.81,18.3-66.24A106.44,106.44,0,0,1,128,43.16a106.31,106.31,0,0,1,13.52,18.6C154.8,84.7,159,109.28,159.82,128Zm79.65,0c-1.68-41.89-16.31-70-28-85.94A96.07,96.07,0,0,1,224,128Z"/></svg> İzin Süresi</div>
+            <div class="s-value" id="range-total-izin">--</div>
+          </div>
+          <div class="summary-card rr-tot rr-gv" id="range-gv-card" hidden>
+            <div class="s-label"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l55.07-55.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41ZM41.53,64,62,74.22,36.43,125.27,16,115.06Zm116,119.13L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm62-57.87-25.52-51L214.47,64,240,115.06Zm-87.75,92.67a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z"/></svg> Görevlendirme</div>
+            <div class="s-value" id="range-total-gv">--</div>
           </div>
         </div>
         <!-- Hedef ve fark karşılaştırması -->
@@ -3136,6 +3264,7 @@ body.light-mode [style*="color:#7DBF7D"] { color: #2E7D32 !important; }
           </div>
         </div>
         <div id="range-day-count" style="text-align:center; font-size:.8rem; color:var(--muted); margin-top:.75rem;"></div>
+        <div id="range-cut-note" style="text-align:center; font-size:.8rem; color:var(--muted); margin-top:.25rem;" hidden></div>
       </div>
     </div>
 
@@ -3369,22 +3498,114 @@ function sessionRecords() {
   return state.records.filter(r => r && r.ts >= state.workStart).sort((a,b) => (a.ts||0)-(b.ts||0));
 }
 
-function getTodayAccruals() {
-  // Aktif vardiya varsa session bazlı, yoksa bugün bazlı hesapla
-  const recs = (state.workStart ? sessionRecords() : todayRecords())
-    .sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  let pastWorkMs = 0, pastBreakMs = 0, pastGorevMs = 0;
-  let lastIn = null, lastBreakStart = null, lastGorevStart = null;
-
-  for (const r of recs) {
-    if (r.type === 'giris')     { lastIn = r.ts; }
-    if (r.type === 'cikis')     { if (lastIn) { pastWorkMs += r.ts - lastIn; lastIn = null; } }
-    if (r.type === 'mola-bas')  { lastBreakStart = r.ts; }
-    if (r.type === 'mola-bit')  { if (lastBreakStart) { pastBreakMs += r.ts - lastBreakStart; lastBreakStart = null; } }
-    if (r.type === 'gorev-bas') { lastGorevStart = r.ts; }
-    if (r.type === 'gorev-bit') { if (lastGorevStart) { pastGorevMs += r.ts - lastGorevStart; lastGorevStart = null; } }
+// ── V37: ORTAK GÜN HESABI ───────────────────────────────────────
+// Özet, büyük sayaç, takvim, tarih aralığı raporu ve Excel aynı hesabı kullanır.
+// • Vardiya (giriş → çıkış) bütünüyle GİRİŞ gününe yazılır; gece yarısını geçse de bölünmez.
+// • Bir günde birden çok giriş varsa hepsi toplanır; aradaki dışarıda geçen süre çalışma sayılmaz.
+// • Çıkışı olmayan (noExit) ya da ertesi güne sarkıp 16 saati aşan (long) vardiya toplama katılmaz, sayısı bildirilir
+//   (Akıllı Analiz ve Hedefler ile aynı sınır: büyük olasılıkla çıkış unutulmuştur).
+// • Süren mesai şu ana kadar sayılır.
+// Dönen: { 'YYYY-MM-DD': gün }. recs: o güne yazılan kayıtlar; eşi bulunamayanlar kendi tarihinde kalır.
+var SHIFT_LONG_MS = 16 * 3600000;
+function shiftDayNew(ds) {
+  return { date: ds, shifts: [], recs: [], girisN: 0, workMs: 0, breakMs: 0, gorevMs: 0, netMs: 0, inSpans: [], brkSpans: [],
+           firstIn: null, lastOut: null, overnight: false, live: false, noExit: 0, long: 0, longMs: 0, xBreakMs: 0, xGorevMs: 0, cutMs: 0 };
+}
+function shiftDays(records) {
+  var days = {}, cur = null, now = Date.now();
+  function day(ds) { return days[ds] || (days[ds] = shiftDayNew(ds)); }
+  function sum(a) { return a.reduce(function (t, x) { return t + x[1] - x[0]; }, 0); }
+  function drop(kind, ms) {
+    var D = day(cur.date);
+    D[kind]++; D.longMs += ms || 0; D.xBreakMs += sum(cur.brk); D.xGorevMs += sum(cur.gv);
+    cur.recs.forEach(function (r) { day(r.date || cur.date).recs.push(r); });
+    cur = null;
   }
-  return { pastWorkMs, pastBreakMs, pastGorevMs };
+  function close(end, live) {
+    var D = day(cur.date), x = cur;
+    x.e = Math.max(x.s, end); x.live = !!live; x.breakMs = sum(x.brk); x.gorevMs = sum(x.gv);
+    D.shifts.push(x); D.recs = D.recs.concat(x.recs);
+    D.workMs += x.e - x.s; D.breakMs += x.breakMs; D.gorevMs += x.gorevMs;
+    D.inSpans.push([x.s, x.e]); D.brkSpans = D.brkSpans.concat(x.brk);
+    D.netMs = Math.max(0, D.workMs - D.breakMs);
+    if (live) D.live = true;
+    else { D.lastOut = x.e; if (dateKey(new Date(x.e)) !== x.date) D.overnight = true; }
+    cur = null;
+  }
+  (records || []).filter(function (r) { return r && r.type && r.ts != null; })
+    .sort(function (a, b) { return a.ts - b.ts; })
+    .forEach(function (r) {
+      var ds = r.date || dateKey(new Date(r.ts));
+      if (r.type === 'giris') {
+        if (cur) drop('noExit');
+        cur = { date: ds, s: r.ts, e: null, brk: [], gv: [], recs: [r], b0: null, g0: null };
+        var D = day(ds); D.girisN++;
+        if (D.firstIn == null) D.firstIn = r.ts;
+        return;
+      }
+      if (!cur) { day(ds).recs.push(r); return; }
+      cur.recs.push(r);
+      if (r.type === 'mola-bas') cur.b0 = r.ts;
+      else if (r.type === 'mola-bit') { if (cur.b0) cur.brk.push([cur.b0, r.ts]); cur.b0 = null; }
+      else if (r.type === 'gorev-bas') cur.g0 = r.ts;
+      else if (r.type === 'gorev-bit') { if (cur.g0) cur.gv.push([cur.g0, r.ts]); cur.g0 = null; }
+      else if (r.type === 'cikis') {
+        if (ds !== cur.date && r.ts - cur.s > SHIFT_LONG_MS) drop('long', r.ts - cur.s);
+        else close(r.ts);
+      }
+    });
+  if (cur) {
+    var live = typeof state !== 'undefined' && state && state.isWorking && state.workStart && cur.date === dateKey(new Date(state.workStart));
+    if (live) {
+      // Süren mola / görev şu ana kadar; ayrıca ayrı tutulur (Özet bunu kendisi ekler)
+      cur.liveBrkMs = cur.b0 && state.isOnBreak ? Math.max(0, now - cur.b0) : 0;
+      cur.liveGorevMs = cur.g0 && state.isOnGorev ? Math.max(0, now - cur.g0) : 0;
+      if (cur.liveBrkMs) cur.brk.push([cur.b0, now]);
+      if (cur.liveGorevMs) cur.gv.push([cur.g0, now]);
+      close(now, true);
+    } else drop('noExit');
+  }
+  Object.keys(days).forEach(function (k) { days[k].recs.sort(function (a, b) { return a.ts - b.ts; }); });
+  // V38: ayar kapalıysa kullanılmayan mola netten düşülür (cutMs); netMs düşülmüş hâlidir
+  if (brkSkipOn()) {
+    var iz = izinByDate();
+    Object.keys(days).forEach(function (k) {
+      var D = days[k];
+      D.cutMs = brkUnused(k, D.inSpans, D.brkSpans, D.netMs, iz[k]).cut; D.netMs -= D.cutMs;
+    });
+  }
+  return days;
+}
+// Özet'in günü: mesai sürüyorsa girişin yapıldığı gün (gece yarısı geçse de), değilse bugün
+function todayWorkDs() {
+  return (typeof state !== 'undefined' && state && state.workStart) ? dateKey(new Date(state.workStart)) : dateKey();
+}
+function todayDayRecords() {
+  var ds = todayWorkDs(), ws = state.workStart;
+  return state.records.filter(function (r) { return r && (r.date === ds || (ws && r.ts >= ws)); });
+}
+function todayWorkDay() {
+  var ds = todayWorkDs(), ws = state.workStart, recs = todayDayRecords();
+  // Sayaç çalışıyor ama giriş kaydı yoksa sayacın başlangıcı esas alınır
+  if (ws && !recs.some(function (r) { return r.type === 'giris' && r.ts >= ws - 2000; })) recs.push({ id: 0, type: 'giris', ts: ws, date: ds });
+  return shiftDays(recs)[ds] || shiftDayNew(ds);
+}
+// Günün biten kısmı (V37): önceki girişler dahil. Süren çalışma, mola ve görevi çağıran ekler.
+function getTodayAccruals() {
+  var ws = state.workStart, out = { pastWorkMs: 0, pastBreakMs: 0, pastGorevMs: 0 };
+  todayWorkDay().shifts.forEach(function (x) {
+    if (!x.live && !(ws && x.s >= ws - 2000)) out.pastWorkMs += x.e - x.s;
+    out.pastBreakMs += x.breakMs - (x.liveBrkMs || 0);
+    out.pastGorevMs += x.gorevMs - (x.liveGorevMs || 0);
+  });
+  return out;
+}
+// Günün hedefinden düşülecek izin / görevlendirme (Hedefler ve rapor ile aynı kural); izin yoksa null
+function todayLeaveCredit(workMin, netMs) {
+  var zs = izinDayRecs(todayWorkDs());
+  if (!zs.length) return null;
+  var D = todayWorkDay();
+  return izinDayCredit(zs, spanMinus(D.inSpans, D.brkSpans), (workMin || 0) * 60000, netMs || 0);
 }
 
 // ── TIMER LOOP ─────────────────────────────────────────────────
@@ -3453,8 +3674,9 @@ function setBreakGaugeDefault(breakMs) {
 // Tahmini çıkışın alt sınırı (V34.1): erken giriş yapılsa da çıkış, Mesai Saatleri'nde o gün
 // için girilen bitiş saatinden erken gösterilmez. Sınır yok (0): mesai saati ayarlı değil,
 // o gün mesai günü değil, resmi tatil hedeften düşülüyor, tam gün izin var ya da giriş
-// bitiş saatinden sonra. Gün sonuna uzanan saatlik izin varsa sınır iznin başlangıcına iner.
-function exitFloorMs(firstInMs) {
+// bitiş saatinden sonra. Gün sonuna uzanan saatlik izin varsa sınır iznin başlangıcına iner
+// (V36: izin son girişten önce başladıysa inmez — kişi izinden erken dönmüş demektir).
+function exitFloorMs(firstInMs, liveInMs) {
   try {
     if (!firstInMs || typeof loadWorkSchedule !== 'function') return 0;
     var sc = loadWorkSchedule();
@@ -3473,11 +3695,204 @@ function exitFloorMs(firstInMs) {
       if (!z || z.date !== ds) continue;
       if (!z.start || !z.end) return 0;
       var s = _m(z.start), e = _m(z.end);
+      if (e < s) e += 1440;
+      if (liveInMs && new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, s, 0).getTime() <= liveInMs) continue;
       if (s < endMin && e >= endMin) floorMin = Math.min(floorMin, s);
     }
     var t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, floorMin, 0).getTime();
     return t > firstInMs ? t : 0;
   } catch (e) { return 0; }
+}
+
+// ── V36: izin / görevlendirme süreleri ──────────────────────────
+// Aralıklar [başlangıç, bitiş] (ms). İzinler sekmesine saatle girilen kayıtlar bu yardımcılarla hesaba katılır.
+function izinIsGorev(r) { return /görevlendirme/i.test(String((r && r.type) || '')); }
+function izinDayRecs(ds) {
+  var a = [];
+  try { a = JSON.parse(localStorage.getItem('mesai_izin_records') || '[]'); } catch (e) {}
+  return (Array.isArray(a) ? a : []).filter(function (r) { return r && r.date === ds; });
+}
+// Saatli kaydın aralığı; tam gün kayıtta null. Bitiş başlangıçtan küçükse gece yarısını geçmiştir.
+function izinSpan(r) {
+  var a = /^(\d{1,2}):(\d{2})/.exec((r && r.start) || ''), b = /^(\d{1,2}):(\d{2})/.exec((r && r.end) || '');
+  var p = String((r && r.date) || '').split('-');
+  if (!a || !b || p.length < 3) return null;
+  var s = new Date(+p[0], +p[1] - 1, +p[2], +a[1], +a[2]).getTime(), e = new Date(+p[0], +p[1] - 1, +p[2], +b[1], +b[2]).getTime();
+  return [s, e < s ? e + 864e5 : e];
+}
+function spanMerge(list) {
+  var out = [];
+  list.filter(function (x) { return x && x[1] > x[0]; }).map(function (x) { return [x[0], x[1]]; })
+    .sort(function (a, b) { return a[0] - b[0]; })
+    .forEach(function (x) { var l = out[out.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else out.push(x); });
+  return out;
+}
+function spanMinus(list, cut) {
+  var c = spanMerge(cut), out = [];
+  spanMerge(list).forEach(function (x) {
+    var s = x[0];
+    c.forEach(function (k) { if (k[1] <= s || k[0] >= x[1]) return; if (k[0] > s) out.push([s, k[0]]); s = Math.max(s, k[1]); });
+    if (s < x[1]) out.push([s, x[1]]);
+  });
+  return out;
+}
+function spanLen(list) { return spanMerge(list).reduce(function (t, x) { return t + x[1] - x[0]; }, 0); }
+// Bir günün izin kayıtlarının hedefe sayılan süresi. workSpans: o gün fiilen çalışılan aralıklar (mola hariç).
+// Çalışılmış ya da başka bir izinle örtüşen dakikalar ikinci kez sayılmaz. full: saat girilmemiş (tam gün) kayıt var.
+function izinCredit(recs, workSpans) {
+  var cover = spanMerge(workSpans || []), out = { ms: 0, gorevMs: 0, izinMs: 0, full: false, items: [] };
+  (recs || []).forEach(function (r) {
+    var g = izinIsGorev(r), it = { rec: r, gorev: g, full: !(r.start && r.end), ms: 0, raw: 0 };
+    var sp = it.full ? null : izinSpan(r);
+    if (it.full) out.full = true;
+    if (sp) {
+      it.raw = sp[1] - sp[0];
+      it.ms = spanLen(spanMinus([sp], cover));
+      cover = spanMerge(cover.concat([sp]));
+      out.ms += it.ms;
+      if (g) out.gorevMs += it.ms; else out.izinMs += it.ms;
+    }
+    out.items.push(it);
+  });
+  return out;
+}
+// Günün hedefe sayılan izin süresi (rapor, Hedefler ve Analiz aynı kuralı kullanır):
+// saatli kayıt kendi süresi kadar · tam gün izin günün hedefi kadar · tam gün görevlendirme, o gün çalışılan
+// süreyi hedefe tamamlayacak kadar (yarım gün işte, kalanı görevlendirmede geçen gün iki kez sayılmaz).
+function izinDayCredit(recs, workSpans, targetMs, netMs) {
+  var c = izinCredit(recs, workSpans);
+  if (c.full) {
+    if (c.items.some(function (x) { return x.full && !x.gorev; })) { c.ms = c.izinMs = targetMs || 0; c.gorevMs = 0; }
+    else { c.ms = Math.max(c.ms, (targetMs || 0) - (netMs || 0)); c.gorevMs = c.ms - c.izinMs; }
+  }
+  return c;
+}
+// Kayıtlardan giriş→çıkış oturumları: [{ s, e, brk: [[..]] }]. Çıkışı olmayan oturum alınmaz.
+function recSessions(recs) {
+  var out = [], cur = null, b = null;
+  recs.slice().sort(function (a, c) { return (a.ts || 0) - (c.ts || 0); }).forEach(function (r) {
+    if (r.type === 'giris') { cur = { s: r.ts, e: 0, brk: [] }; b = null; }
+    else if (!cur) return;
+    else if (r.type === 'mola-bas') b = r.ts;
+    else if (r.type === 'mola-bit') { if (b) cur.brk.push([b, r.ts]); b = null; }
+    else if (r.type === 'cikis') { cur.e = r.ts; out.push(cur); cur = null; b = null; }
+  });
+  return out;
+}
+
+// ── V38: KULLANILMAYAN MOLA ─────────────────────────────────────
+// Ayar lufer_unused_break: yok / 'add' → hedeften az mola yapılınca artan süre net çalışmada kalır (varsayılan, eski davranış).
+// 'skip' → artan süre net çalışmaya eklenmez. Kayıtlar değişmez, hesap her seferinde yapılır.
+function brkSkipOn() { try { return localStorage.getItem('lufer_unused_break') === 'skip'; } catch (e) { return false; } }
+function izinByDate() {
+  var a = [], m = {};
+  try { a = JSON.parse(localStorage.getItem('mesai_izin_records') || '[]'); } catch (e) {}
+  (Array.isArray(a) ? a : []).forEach(function (z) { if (z && z.date) (m[z.date] = m[z.date] || []).push(z); });
+  return m;
+}
+// Günün netinden düşülecek mola. inSpans: giriş–çıkış aralıkları · brk: molalar · netMs: molası düşülmüş çalışma · zs: günün izinleri
+// Mola sayılan: mola kayıtları + gün içinde izinle örtülmeyen boşluk (exitPlan ile aynı). İzne denk gelen mola sayılmaz.
+// Kısa günde mola beklenmez: kesinti günün (izin varsa kalanının) yarısından sonra dakika dakika başlar; böylece sayaç
+// geriye gitmez ve net, tam tahmini çıkış saatinde hedefe ulaşır.
+// Dönen: cut = netten düşülen, left = bugün için henüz düşülmemiş kısım (Hedefler'in tahmini bitişi kullanır)
+function brkUnused(ds, inSpans, brk, netMs, zs) {
+  var no = { cut: 0, left: 0 }, q = String(ds).split('-');
+  var t = typeof _anzTargetsFor === 'function' ? _anzTargetsFor(new Date(+q[0], +q[1] - 1, +q[2]).getDay()) : null;
+  if (!t || !(t.workMin > 0) || !(t.breakMin > 0) || !(netMs > 0)) return no;
+  var h = typeof holidayDeductInfo === 'function' ? holidayDeductInfo(ds) : null, k = h && h.half ? 30000 : 60000;
+  var T = t.workMin * k, B = t.breakMin * k, ins = spanMerge(inSpans), work = spanMinus(ins, brk);
+  if (!ins.length) return no;
+  var full = (zs || []).some(function (z) { return !z.start || !z.end; });
+  var lv = full ? [] : (zs || []).map(izinSpan).filter(Boolean), cover = spanMerge(work.concat(lv)), all = spanMerge(ins.concat(lv));
+  var L = spanLen(cover) - spanLen(work), from = all[0][0];
+  var used = spanLen(spanMinus([[from, all[all.length - 1][1]]], cover)), past = spanLen(spanMinus([[from, ins[ins.length - 1][1]]], cover));
+  var cut = Math.min(Math.max(0, B - used), Math.max(0, netMs + L - (T + Math.max(L, B)) / 2), netMs);
+  return { cut: cut, left: Math.max(0, B - past - cut) };
+}
+
+// Tahmini çıkış (V36). Tek girişli, izinsiz günde: giriş + hedef + mola (eskisiyle birebir aynı).
+// Gün içinde çıkıp dönüldüyse hesap günün İLK girişinden başlar: izin / görevlendirme ile dolu aralık çalışma,
+// kalan boşluk mola gibi sayılır. İki giriş arasında 6 saatten uzun boşluk varsa yeni vardiyadır, önceki katılmaz.
+var EXIT_SHIFT_GAP_MS = 6 * 3600000;
+function exitPlan(goalMin, breakTargetMin) {
+  var now = Date.now(), sess = sessionRecords(), liveIn = state.workStart, i;
+  for (i = 0; i < sess.length; i++) { if (sess[i].type === 'giris') { liveIn = sess[i].ts; break; } }
+  var breakMs = getTodayAccruals().pastBreakMs;
+  if (state.isOnBreak && state.breakStart) breakMs += now - state.breakStart;
+  var P = { start: liveIn, exit: 0, floored: false, leaveMs: 0, leaveTxt: '' }, firstIn = liveIn, gapMs = 0;
+  var ds = dateKey(new Date(liveIn)), zs = izinDayRecs(ds);
+  var prev = recSessions(state.records.filter(function (r) { return r && r.date === ds && r.ts < state.workStart; }));
+  var lv = [], full = false, sch = null;
+  if (zs.length || prev.length) {
+    lv = zs.map(izinSpan).filter(Boolean);
+    full = zs.some(function (z) { return !z.start || !z.end; });
+    sch = schedSpanMs(ds);
+    if (full && sch) lv.push(sch);
+    lv = spanMerge(lv);
+    // Önceki oturumlar (en yakından geriye)
+    var used = [];
+    for (i = prev.length - 1; i >= 0; i--) {
+      if (!full && spanLen(spanMinus([[prev[i].e, firstIn]], lv)) > EXIT_SHIFT_GAP_MS) break;
+      firstIn = prev[i].s; used.push(prev[i]);
+    }
+    // İlk girişten önce başlayan izin de güne dahildir
+    P.start = firstIn;
+    for (i = lv.length - 1; i >= 0; i--) {
+      if (lv[i][0] >= P.start) continue;
+      if (P.start - lv[i][1] > EXIT_SHIFT_GAP_MS) break;
+      P.start = lv[i][0];
+    }
+    var here = used.map(function (x) { return [x.s, x.e]; });
+    if (!full) gapMs = spanLen(spanMinus([[P.start, liveIn]], lv.concat(here)));
+    // Molalar: önceki oturumlar + bu oturum; izinle örtüşen mola mola sayılmaz
+    var brk = [], b0 = null;
+    used.forEach(function (x) { brk = brk.concat(x.brk); });
+    sess.forEach(function (r) {
+      if (r.type === 'mola-bas') b0 = r.ts;
+      if (r.type === 'mola-bit') { if (b0) brk.push([b0, r.ts]); b0 = null; }
+    });
+    if (state.isOnBreak && state.breakStart) brk.push([state.breakStart, now]);
+    breakMs = spanLen(spanMinus(brk, lv));
+    // Ekrandaki etiket: hesaba katılan izin süresi
+    var over = lv.filter(function (x) { return x[0] <= liveIn && x[1] > now; }).map(function (x) { return [liveIn, x[1]]; });
+    var c = izinCredit(zs, spanMinus(here.concat([[liveIn, now]]), brk).concat(over));
+    var hasG = zs.some(izinIsGorev), hasI = zs.some(function (z) { return !izinIsGorev(z); });
+    P.leaveMs = c.ms;
+    P.leaveTxt = hasG && hasI ? 'izin + görev' : (hasG ? 'görevlendirme' : (hasI ? 'izin' : ''));
+    P.leaveFull = full;
+    P.leaveGorev = hasG && !hasI;
+  }
+  P.exit = P.start + goalMin * 60000 + Math.max(breakMs + gapMs, breakTargetMin * 60000);
+  // Gün sonuna uzanan, henüz başlamamış izin: çıkış iznin başına çekilir
+  if (!full) lv.forEach(function (x) {
+    if (x[0] > liveIn && x[0] < P.exit && (x[1] >= P.exit || (sch && x[1] >= sch[1]))) P.exit = Math.max(x[0], P.exit - (x[1] - x[0]));
+  });
+  // Erken giriş: mesai bitiş saatinden önce çıkış gösterilmez
+  var fl = exitFloorMs(firstIn, liveIn);
+  if (fl > P.exit) { P.exit = fl; P.floored = true; }
+  return P;
+}
+// O günün Mesai Saatleri aralığı (ms); ayarlı değilse ya da mesai günü değilse null
+function schedSpanMs(ds) {
+  try {
+    var sc = loadWorkSchedule(), d = lvParseDate(ds), a = null, b = null;
+    if (!sc || !d) return null;
+    if ((sc.weekdays || []).indexOf(d.getDay()) >= 0) { a = sc.wdStart; b = sc.wdEnd; }
+    else if (sc.weekendEnabled && (sc.weekendDays || []).indexOf(d.getDay()) >= 0) { a = sc.weStart; b = sc.weEnd; }
+    var sp = izinSpan({ date: ds, start: a, end: b });
+    return sp && sp[1] > sp[0] ? sp : null;
+  } catch (e) { return null; }
+}
+
+// Gün içinde çıkış ile yeniden giriş arasında, izinle örtülmeyen süre (exitPlan ile aynı kural)
+function dayGapMs(D, zs) {
+  if (!D || D.shifts.length < 2 || zs.some(function (z) { return !z.start || !z.end; })) return 0;
+  var lv = zs.map(izinSpan).filter(Boolean), t = 0;
+  for (var i = 1; i < D.shifts.length; i++) {
+    var g = spanLen(spanMinus([[D.shifts[i - 1].e, D.shifts[i].s]], lv));
+    if (g <= EXIT_SHIFT_GAP_MS) t += g;
+  }
+  return t;
 }
 
 function updateSummary() {
@@ -3489,6 +3904,7 @@ function updateSummary() {
   if (state.isWorking && state.workStart) workMs += Date.now() - state.workStart;
   if (state.isOnBreak && state.breakStart) breakMs += Date.now() - state.breakStart;
   if (state.isOnGorev && state.gorevStart) gorevMs += Date.now() - state.gorevStart;
+  const brkCutMs = brkSkipOn() ? todayWorkDay().cutMs : 0; // V38: nete eklenmeyen, kullanılmamış mola
 
   const sw = document.getElementById('s-work');
   const sb = document.getElementById('s-break');
@@ -3509,7 +3925,7 @@ function updateSummary() {
   var _newWork = toHM(workMs);
   var _newBreak = toHM(breakMs);
   var _newGorev = toHM(gorevMs);
-  var _newNet   = toHM(Math.max(0, workMs - breakMs));
+  var _newNet   = toHM(Math.max(0, workMs - breakMs - brkCutMs));
   _setValAnimated(sw, _newWork);
   _setValAnimated(sb, _newBreak);
   _setValAnimated(sg, _newGorev);
@@ -3521,35 +3937,28 @@ function updateSummary() {
   var exitRemEl   = document.getElementById('exit-inline-remain');
   if (exitInline && state.isWorking && state.workStart) {
     exitInline.style.display = 'block';
-    var goalMin = (typeof getTargetMinutesForDate === 'function') ? getTargetMinutesForDate(dateKey()) : null;
+    var goalMin = (typeof getTargetMinutesForDate === 'function') ? getTargetMinutesForDate(todayWorkDs()) : null;
     goalMin = goalMin || 480;
     var breakTargetMin = 0;
     var tgt = (typeof getTodayTargets === 'function') ? getTodayTargets() : null;
     if (tgt && tgt.breakMin) breakTargetMin = tgt.breakMin;
 
-    // İlk giriş zamanı
-    var firstInMs = state.workStart;
-    var todayRecs = typeof sessionRecords === 'function' ? sessionRecords() : [];
-    for (var _i = 0; _i < todayRecs.length; _i++) {
-      if (todayRecs[_i].type === 'giris') { firstInMs = todayRecs[_i].ts; break; }
+    // Çıkış hesabı (V36): günün ilk girişi, molalar, izin / görevlendirme ve mesai bitiş sınırı — bkz. exitPlan()
+    var _plan = exitPlan(goalMin, breakTargetMin);
+    var firstInMs = _plan.start;
+    var estimatedExitMs = _plan.exit;
+    if (exitTimEl) exitTimEl.title = _plan.floored ? 'Mesai bitiş saati — erken girsen de bundan önce çıkış gösterilmez' : '';
+    var exitLvEl = document.getElementById('exit-inline-leave');
+    if (exitLvEl && typeof LV_ICONS === 'object') {
+      var _lvMin = Math.floor(_plan.leaveMs / 60000);
+      var _lvTxt = _plan.leaveFull ? 'tam gün ' + _plan.leaveTxt : (_lvMin > 0 ? lvDur(_lvMin) + ' ' + _plan.leaveTxt : '');
+      if (exitLvEl.dataset.t !== _lvTxt) {
+        exitLvEl.dataset.t = _lvTxt;
+        exitLvEl.hidden = !_lvTxt;
+        exitLvEl.innerHTML = _lvTxt ? lvIcon(_plan.leaveGorev ? 'handshake' : 'umbrella') + '<span>' + lvEsc(_lvTxt) + '</span>' : '';
+        exitLvEl.title = _lvTxt ? _lvTxt + ' tahmini çıkışta hesaba katıldı' : '';
+      }
     }
-
-    // Şimdiye kadar gerçekleşen mola süresi (devam eden mola dahil)
-    var accruals = getTodayAccruals();
-    var realBreakMs = accruals.pastBreakMs;
-    if (state.isOnBreak && state.breakStart) realBreakMs += Date.now() - state.breakStart;
-
-    // Hesapta kullanılacak mola: gerçek mola ile hedef moladan büyük olan
-    // (hedef moladan az mola yaptıysan hedef kadar sayılır,
-    //  fazla mola yaptıysan gerçek süre çıkışı geciktirir)
-    var effectiveBreakMs = Math.max(realBreakMs, breakTargetMin * 60000);
-
-    var estimatedExitMs = firstInMs + goalMin * 60000 + effectiveBreakMs;
-    // Erken giriş: mesai bitiş saatinden önce çıkış gösterilmez
-    var _exitFloor = exitFloorMs(firstInMs);
-    var _exitAtFloor = _exitFloor > estimatedExitMs;
-    if (_exitAtFloor) estimatedExitMs = _exitFloor;
-    if (exitTimEl) exitTimEl.title = _exitAtFloor ? 'Mesai bitiş saati — erken girsen de bundan önce çıkış gösterilmez' : '';
     var exitDate = new Date(estimatedExitMs);
     var exitStr = pad(exitDate.getHours()) + ':' + pad(exitDate.getMinutes());
     if (exitTimEl) exitTimEl.textContent = exitStr;
@@ -3597,11 +4006,24 @@ function updateSummary() {
   var sng = document.getElementById('s-net-goal');
   var sbg = document.getElementById('s-break-goal');
   if (tgt && tgt.workMin > 0) {
+    // V37: izin / görevlendirme günün hedefinden düşer (Hedefler paneliyle aynı kural)
+    var netMsNow = Math.max(0, workMs - breakMs - brkCutMs);
+    var _lvc = todayLeaveCredit(tgt.workMin, netMsNow);
+    var netGoalMin = _lvc ? Math.floor(Math.max(0, tgt.workMin - _lvc.ms / 60000) + 1e-6) : tgt.workMin;
+    if (sng && netGoalMin <= 0) {
+      // Günün tamamı izinli: yüzde yok
+      sng.dataset.pct   = '';
+      sng.textContent   = !_lvc.full ? 'İzinli gün' : (_lvc.izinMs > 0 ? 'Tam gün izin' : 'Tam gün görevl.');
+      sng.style.color   = 'var(--muted)';
+      sng.style.display = 'block';
+      setNetGaugeDefault(netMsNow);
+    } else
     // Net mesai %
     if (sng) {
-      var netDoneMin = Math.floor(Math.max(0, workMs - breakMs) / 60000);
-      var netPct = Math.min(100, Math.round(netDoneMin / tgt.workMin * 100));
-      var netDone = netDoneMin >= tgt.workMin;
+      var netDoneMin = Math.floor(netMsNow / 60000);
+      var netPct = Math.min(100, Math.floor(netDoneMin / netGoalMin * 100));
+      var netDone = netDoneMin >= netGoalMin;
+      sng.title = _lvc && _lvc.ms >= 60000 ? lvDur(tgt.workMin) + ' hedeften ' + lvDur(_lvc.ms / 60000) + ' izin / görevlendirme düşüldü' : '';
       // %100'e ilk ulaşılınca parlama tetikle
       var _prevNetPct = parseInt(sng.dataset.pct || '0');
       if (netDone && _prevNetPct < 100) {
@@ -3643,9 +4065,10 @@ function updateSummary() {
       }
       var breakRemainPct = 100 - breakPct;
       sbg.dataset.pct   = breakPct;
-      sbg.textContent   = 'Mola hakkı doldu';
-      sbg.style.color   = 'var(--red)';
-      sbg.style.display = breakDone ? 'block' : 'none';
+      var _cutOn = !breakDone && brkCutMs >= 60000;
+      sbg.textContent   = _cutOn ? lvDur(brkCutMs / 60000) + ' nete eklenmedi' : 'Mola hakkı doldu';
+      sbg.style.color   = _cutOn ? 'var(--muted)' : 'var(--red)';
+      sbg.style.display = breakDone || _cutOn ? 'block' : 'none';
       var breakGauge = document.getElementById('break-progress-gauge');
       if (breakGauge) {
         breakGauge.style.setProperty('--pct', breakRemainPct);
@@ -3984,7 +4407,8 @@ function renderTodayLog(opts) {
     return;
   }
   // Canlı yenilemede (30 sn'de bir) giriş animasyonu tekrar oynamasın
-  el.innerHTML = buildDayTimelineHtml(recs, { animate: !(opts && opts.live), allowLive: true, newestFirst: true });
+  el.innerHTML = buildDayTimelineHtml(recs, { animate: !(opts && opts.live), allowLive: true, newestFirst: true,
+    leaves: typeof izinDayRecs === 'function' ? izinDayRecs(dateKey()) : [], leaveRows: true });
 }
 
 // Bir günün kayıtlarından "gün akışı + dönem listesi" HTML'i üretir (ana ekran ve takvim gün detayı).
@@ -4071,14 +4495,29 @@ function buildDayTimelineHtml(inputRecs, opts) {
 
   // ── Gün şeridi ölçeği: ilk kayıttan (giriş) son kayda (çıkış) — çalışırken şimdiye kadar ──
   const H = 3600000;
-  const originTs = recs[0].ts || 0;
+  let originTs = recs[0].ts || 0;
   const lastRec  = recs[recs.length - 1];
-  const endTs    = anyLive ? now : (lastRec.ts || 0);
+  let endTs      = anyLive ? now : (lastRec.ts || 0);
+  // V37: izin / görevlendirme (opts.leaves). Mesaiye bitişik saatli izin şeridi uzatır; süren günde "şimdi"yi geçmez.
+  const lvs = (opts.leaves || []).map(r => ({ r, gv: izinIsGorev(r), sp: izinSpan(r) }));
+  lvs.forEach(x => {
+    if (!x.sp) return;
+    if (x.sp[0] < originTs && x.sp[1] >= originTs - 6 * H) originTs = x.sp[0];
+    if (!anyLive && x.sp[1] > endTs && x.sp[0] <= endTs + 6 * H) endTs = x.sp[1];
+  });
+  const firstLbl = originTs === (recs[0].ts || 0) ? hhmm(recs[0]) : null;
+  const lastLbl  = anyLive || endTs === (lastRec.ts || 0) ? hhmm(lastRec) : null;
   const spanMs   = Math.max(60000, endTs - originTs);
   const pct = ts => Math.min(100, Math.max(0, (ts - originTs) / spanMs * 100));
   const clock = ts => { const t = new Date(ts); return pad(t.getHours()) + ':' + pad(t.getMinutes()); };
 
   let stripHtml = '';
+  // İzinler çalışmanın altında durur: yalnızca çalışılmayan kısmı görünür
+  lvs.forEach(x => {
+    if (!x.sp) return;
+    const a = Math.max(x.sp[0], originTs), b = Math.min(x.sp[1], endTs);
+    if (b > a) stripHtml += `<div class="tl2-block tl2-k-${x.gv ? 'gv' : 'izin'}" style="left:${pct(a).toFixed(3)}%;width:${(pct(b) - pct(a)).toFixed(3)}%"></div>`;
+  });
   segs.forEach(s => {
     if (s.kind === 'orphan' || s.endTs == null) return;
     const left = pct(s.startTs);
@@ -4087,7 +4526,7 @@ function buildDayTimelineHtml(inputRecs, opts) {
   });
 
   // Uçlarda giriş ve çıkış (ya da şimdi) saati; arada sığdığı kadar tam saat çizgisi
-  let ticksHtml = `<span class="first" style="left:0%">${hhmm(recs[0])}</span>`;
+  let ticksHtml = `<span class="first" style="left:0%">${firstLbl || clock(originTs)}</span>`;
   const spanH = spanMs / H;
   const step = spanH > 9 ? 3 : (spanH > 5 ? 2 : 1);
   const firstFull = new Date(originTs); firstFull.setMinutes(0, 0, 0);
@@ -4098,21 +4537,31 @@ function buildDayTimelineHtml(inputRecs, opts) {
     if (p < 12 || p > 88) continue;
     ticksHtml += `<span style="left:${p.toFixed(3)}%">${pad(hr)}</span>`;
   }
-  ticksHtml += `<span class="last${anyLive ? ' now' : ''}" style="left:100%">${anyLive ? clock(now) : hhmm(lastRec)}</span>`;
+  ticksHtml += `<span class="last${anyLive ? ' now' : ''}" style="left:100%">${anyLive ? clock(now) : (lastLbl || clock(endTs))}</span>`;
 
   const legendItem = (kind, label) =>
     `<div class="tl2-k-${kind}"><span class="tl2-legend-label"><span class="tl2-sq"></span>${label}</span>` +
     `<span class="tl2-legend-val">${totals[kind] > 0 ? fmtDur(totals[kind]) : '—'}</span></div>`;
 
+  // İzin açıklaması: çalışmayla çakışan dakikalar sayılmaz
+  let lvLegend = '';
+  if (lvs.length) {
+    const cr = izinCredit(lvs.map(x => x.r), segs.filter(s => (s.kind === 'work' || s.kind === 'gorev') && s.endTs != null && !s.start._overnight).map(s => [s.startTs, s.endTs]));
+    [[false, 'izin', 'İzin', cr.izinMs], [true, 'gv', 'Görevlendirme', cr.gorevMs]].forEach(([g, k, lbl, ms]) => {
+      if (!cr.items.some(i => i.gorev === g)) return;
+      const full = cr.items.some(i => i.gorev === g && i.full);
+      lvLegend += `<div class="tl2-k-${k}"><span class="tl2-legend-label"><span class="tl2-sq"></span>${lbl}</span><span class="tl2-legend-val">${full ? 'tam gün' : (ms > 0 ? fmtDur(ms) : '—')}</span></div>`;
+    });
+  }
   const flowAria = `Gün akışı: çalışma ${totals.work > 0 ? fmtDur(totals.work) : 'yok'}, mola ${totals.mola > 0 ? fmtDur(totals.mola) : 'yok'}, görev ${totals.gorev > 0 ? fmtDur(totals.gorev) : 'yok'}`;
   const flowHtml = `<div class="tl2-card tl2-flow${animate ? ' record-row-anim' : ''}">
       <div class="tl2-flow-head">
         <span class="tl2-eyebrow">Gün akışı</span>
-        <span class="tl2-range">${hhmm(recs[0])} → ${anyLive ? 'şimdi' : hhmm(lastRec)}</span>
+        <span class="tl2-range">${firstLbl || clock(originTs)} → ${anyLive ? 'şimdi' : (lastLbl || clock(endTs))}</span>
       </div>
       <div class="tl2-strip" role="img" aria-label="${flowAria}">${stripHtml}</div>
       <div class="tl2-ticks" aria-hidden="true">${ticksHtml}</div>
-      <div class="tl2-legend">${legendItem('work', 'Çalışma')}${legendItem('mola', 'Mola')}${legendItem('gorev', 'Görev')}</div>
+      <div class="tl2-legend${lvLegend ? ' has-lv' : ''}">${legendItem('work', 'Çalışma')}${legendItem('mola', 'Mola')}${legendItem('gorev', 'Görev')}${lvLegend}</div>
     </div>`;
 
   // ── Dönem listesi (ana ekranda en yeni üstte, takvimde saat sırasıyla) ──
@@ -4152,9 +4601,26 @@ function buildDayTimelineHtml(inputRecs, opts) {
         </div>`;
   };
 
-  const ordered = opts.newestFirst ? segs.slice().reverse() : segs.slice();
+  const items = !(opts.leaveRows && lvs.length) ? segs : segs
+    .concat(lvs.map(x => ({ kind: 'leave', lv: x, startTs: x.sp ? x.sp[0] : -1 })))
+    .sort((a, b) => a.startTs - b.startTs);
+  const ordered = opts.newestFirst ? items.slice().reverse() : items.slice();
   const rows = ordered.map((s, idx) => {
     const delay = animate ? Math.min((idx + 1) * 40, 300) : 0;
+    if (s.kind === 'leave') {
+      const x = s.lv, r = x.r;
+      return `<div class="tl2-row tl2-lv tl2-k-${x.gv ? 'gv' : 'izin'}${animate ? ' record-row-anim' : ''}" style="animation-delay:${delay}ms">
+        <div class="tl2-head">
+          <span class="tl2-dot" aria-hidden="true"></span>
+          <span class="tl2-title">${esc(r.type || 'İzin')}</span>
+          <span class="tl2-dur">${x.sp ? fmtDur(x.sp[1] - x.sp[0]) : 'tam gün'}</span>
+        </div>
+        <div class="tl2-body">
+          ${x.sp ? `<span class="tl2-times">${esc(r.start)} – ${esc(r.end)}</span>` : ''}
+          ${r.note ? `<div class="tl2-note">${esc(r.note)}</div>` : ''}
+        </div>
+      </div>`;
+    }
     const label = (s.start.label && s.start.label.trim()) || (s.end && s.end.label && s.end.label.trim()) || '';
     const notes = [s.start.note, s.end && s.end.note]
       .filter(n => n && n.trim())
@@ -4214,6 +4680,7 @@ setInterval(() => {
 }, 30000);
 
 // ── TAKVİM ────────────────────────────────────────────────────
+const CAL_EDIT_IC = '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></svg>';
 let calYear  = new Date().getFullYear();
 let calMonth = new Date().getMonth(); // 0-based
 let calSelectedDate = null;
@@ -4230,21 +4697,14 @@ function renderCalendar() {
 
   const monthPrefix = calYear + '-' + pad(calMonth + 1);
 
-  // Bu aya ait tüm mesai kayıtlarını tarih bazında grupla
-  const recordsByDate = {};
-  state.records
-    .filter(r => r && r.date && r.date.startsWith(monthPrefix))
-    .forEach(r => {
-      if (!recordsByDate[r.date]) recordsByDate[r.date] = [];
-      recordsByDate[r.date].push(r);
-    });
+  // Gün toplamları ortak hesaptan (V37: gece vardiyası giriş gününe yazılır)
+  const dayStats = shiftDays(state.records);
 
   // İzin kayıtlı günler
   var izinRecs = [];
   try { izinRecs = JSON.parse(localStorage.getItem('mesai_izin_records') || '[]'); } catch(e) {}
-  const izinDays = new Set(
-    izinRecs.filter(r => r && r.date && r.date.startsWith(monthPrefix)).map(r => r.date)
-  );
+  const izinByDate = {};
+  izinRecs.filter(r => r && r.date && r.date.startsWith(monthPrefix)).forEach(r => { (izinByDate[r.date] = izinByDate[r.date] || []).push(r); });
 
   const today = dateKey();
   const firstDay = new Date(calYear, calMonth, 1);
@@ -4281,36 +4741,25 @@ function renderCalendar() {
     // Nokta rengi belirle
     let dotsHtml = '';
     if (!cls.includes('other-month')) {
-      const dayRecs = (recordsByDate[dateStr] || []).sort((a,b) => (a.ts||0)-(b.ts||0));
-      const hasIzin = izinDays.has(dateStr);
-
-      // Net mesai hesapla
-      let workMs = 0, breakMs = 0, lastIn = null, lastBreakStart = null;
-      dayRecs.forEach(r => {
-        if (r.type === 'giris')    { lastIn = r.ts; }
-        if (r.type === 'cikis')    { if (lastIn) { workMs += r.ts - lastIn; lastIn = null; } }
-        if (r.type === 'mola-bas') { lastBreakStart = r.ts; }
-        if (r.type === 'mola-bit') { if (lastBreakStart) { breakMs += r.ts - lastBreakStart; lastBreakStart = null; } }
-      });
-      const netMin = Math.floor(Math.max(0, workMs - breakMs) / 60000);
-      const hasWork = workMs > 0 || dayRecs.some(r => r.type === 'giris');
+      const D = dayStats[dateStr], dayIzin = izinByDate[dateStr] || [];
+      const hasWork = !!D && D.girisN > 0;
 
       let dotClass = '';
       if (hasWork) {
-        // Hedefi çek
+        // Hedefi çek; o günün izni / görevlendirmesi hedefe sayılır (rapor ile aynı kural)
         const goalMin = (typeof getTargetMinutesForDate === 'function') ? getTargetMinutesForDate(dateStr) : null;
-        if ((goalMin && netMin >= goalMin) || goalMin === 0) {
+        const credMs = dayIzin.length ? izinDayCredit(dayIzin, spanMinus(D.inSpans, D.brkSpans), (goalMin || 0) * 60000, D.netMs).ms : 0;
+        const doneMin = Math.floor((D.netMs + credMs) / 60000);
+        if ((goalMin && doneMin >= goalMin) || goalMin === 0) {
           dotClass = 'green';   // hedef tamamlandı
         } else {
           dotClass = 'amber';   // kısmen tamamlandı
         }
-      } else if (hasIzin) {
-        dotClass = 'blue';      // sadece izin, log yok
       }
 
-      dotsHtml = dotClass
-        ? '<div class="cal-dots"><span class="cal-dot ' + dotClass + '"></span></div>'
-        : '<div class="cal-dots"></div>';
+      dotsHtml = '<div class="cal-dots">'
+        + (dotClass ? '<span class="cal-dot ' + dotClass + '"></span>' : '')
+        + (dayIzin.length ? '<span class="cal-dot blue"></span>' : '') + '</div>';
     }
     const _hol = (!cls.includes('other-month') && typeof holidayInfo === 'function') ? holidayInfo(dateStr) : null;
     html += `<div class="${cls}${_hol ? (_hol.half ? ' hol-half' : ' hol') : ''}" ${clickable}${_hol ? ' title="' + _hol.name + '"' : ''}>${day}${dotsHtml}</div>`;
@@ -4454,66 +4903,62 @@ function renderDayDetail(dateStr) {
   detailEl.style.display = 'block';
   emptyEl.style.display  = 'none';
 
-  // Süre hesapla — bu günün kendi girişleriyle başlayan çiftler (taşan girişler hariç)
-  // _overnight=true olan giriş kayıtları önceki güne ait, o günün süresine katılmaz
-  // _overnight=true olan çıkış kayıtları ise bu günün açık girişini kapatır, katılır
-  let workMs = 0, breakMs = 0, gorevMs = 0;
-  let lastIn = null, lastBreakStart = null, lastGorevStart = null;
-  for (const r of recs) {
-    if (r.type === 'giris') {
-      // Önceki günden taşan giriş → bu günün süresine katma, sadece referans için göster
-      if (!r._overnight) lastIn = r.ts;
-    }
-    if (r.type === 'cikis')     { if (lastIn) { workMs += r.ts - lastIn; lastIn = null; } }
-    if (r.type === 'mola-bas')  { lastBreakStart = r.ts; }
-    if (r.type === 'mola-bit')  { if (lastBreakStart) { breakMs += r.ts - lastBreakStart; lastBreakStart = null; } }
-    if (r.type === 'gorev-bas') { lastGorevStart = r.ts; }
-    if (r.type === 'gorev-bit') { if (lastGorevStart) { gorevMs += r.ts - lastGorevStart; lastGorevStart = null; } }
-  }
-  // Süren mesai: çıkışı henüz yok — Özet ve rapor gibi şu ana kadar say
-  if (lastIn && state.isWorking && state.workStart && dateStr === dateKey(new Date(state.workStart))) {
-    const _nowTs = Date.now();
-    workMs += Math.max(0, _nowTs - lastIn);
-    if (lastBreakStart && state.isOnBreak) breakMs += Math.max(0, _nowTs - lastBreakStart);
-    if (lastGorevStart && state.isOnGorev) gorevMs += Math.max(0, _nowTs - lastGorevStart);
-  }
+  // Süre: ortak gün hesabı (V37). Çıkışı eksik ya da 16 saati aşan vardiya raporlara katılmaz; burada süresi
+  // yine gösterilir ve altta uyarılır.
+  const D = shiftDays(state.records)[dateStr] || shiftDayNew(dateStr);
+  const workMs = D.workMs + D.longMs, breakMs = D.breakMs + D.xBreakMs, gorevMs = D.gorevMs + D.xGorevMs;
+  const goalMin = getTargetMinutesForDate(dateStr);
+  const cred = izinDay.length ? izinDayCredit(izinDay, spanMinus(D.inSpans, D.brkSpans), (goalMin || 0) * 60000, D.netMs) : null;
+  const credMs = cred ? cred.ms : 0;
   document.getElementById('cal-s-work').textContent  = toHM(workMs);
   document.getElementById('cal-s-break').textContent = toHM(breakMs);
-  document.getElementById('cal-s-net').textContent   = toHM(Math.max(0, workMs - breakMs));
+  document.getElementById('cal-s-net').textContent   = toHM(Math.max(0, workMs - breakMs - D.cutMs));
   document.getElementById('cal-s-gorev').textContent = toHM(gorevMs);
+
+  // İzin / görevlendirme ve toplam kartları (yalnızca o gün izin varsa)
+  const hasGv = izinDay.some(izinIsGorev), hasIz = izinDay.some(r => !izinIsGorev(r));
+  const lvWord = hasGv && hasIz ? 'izin + görevlendirme' : (hasGv ? 'görevlendirme' : 'izin');
+  const lvCard = document.getElementById('cal-lv-card'), totCard = document.getElementById('cal-tot-card');
+  if (lvCard && totCard) {
+    lvCard.hidden = totCard.hidden = !izinDay.length;
+    if (izinDay.length) {
+      lvCard.className = 'summary-card ' + (hasGv && !hasIz ? 'rr-gv' : 'rr-iz');
+      document.getElementById('cal-lv-label').textContent = hasGv && hasIz ? 'İzin + Görevl.' : (hasGv ? 'Görevlendirme' : 'İzin');
+      document.getElementById('cal-s-leave').textContent = credMs > 0 || !cred.full ? toHM(credMs) : 'Tam gün';
+      document.getElementById('cal-s-total').textContent = toHM(D.netMs + credMs);
+    }
+  }
 
   // Hedef bildirim kutusu
   const goalBar = document.getElementById('cal-goal-status');
   if (goalBar) {
-    const goalMin = getTargetMinutesForDate(dateStr);
-    const netDoneMin = Math.floor(Math.max(0, workMs - breakMs) / 60000);
-    const hasWork = workMs > 0;
+    const doneMin = Math.floor((D.netMs + credMs) / 60000);
+    const hasWork = D.workMs > 0;
     const _holD = holidayDeductInfo(dateStr);
-    if (hasWork && _holD && !_holD.half) {
-      goalBar.textContent      = 'Genel tatilde çalışma · ' + toHM(Math.max(0, workMs - breakMs));
-      goalBar.style.background = 'rgba(167,139,250,.12)';
-      goalBar.style.color      = 'var(--xtra, #A78BFA)';
-      goalBar.style.borderColor= 'rgba(167,139,250,.35)';
+    const LIST_IC = '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/></svg>';
+    const paint = (bg, c, b, txt, html) => {
+      if (html) goalBar.innerHTML = html; else goalBar.textContent = txt + (D.cutMs >= 60000 ? ' · ' + lvDur(D.cutMs / 60000) + ' kullanılmayan mola nete eklenmedi' : '');
+      goalBar.style.background = bg; goalBar.style.color = c; goalBar.style.borderColor = b;
+    };
+    const plain = html => paint('var(--panel)', 'var(--muted)', 'var(--border)', '', html);
+    const warn = txt => paint('rgba(224,92,92,.1)', 'var(--red)', 'rgba(224,92,92,.35)', txt);
+    if (D.long) {
+      warn('Mesai ' + lvDur(D.longMs / 60000) + ' sürmüş görünüyor. Çıkış unutulmuş olabilir; raporlara katılmaz');
+    } else if (D.noExit && !hasWork) {
+      warn('Çıkış kaydı eksik; bu günün süresi hesaplanamadı');
+    } else if (hasWork && _holD && !_holD.half) {
+      paint('rgba(167,139,250,.12)', 'var(--xtra, #A78BFA)', 'rgba(167,139,250,.35)', 'Genel tatilde çalışma · ' + toHM(D.netMs));
+    } else if (!hasWork && cred) {
+      paint('rgba(91,188,255,.1)', hasGv && !hasIz ? 'var(--amber)' : 'var(--lv-blue, #5bbcff)', 'rgba(91,188,255,.3)',
+        (cred.full ? 'Tam gün ' : lvDur(credMs / 60000) + ' ') + lvWord);
     } else if (!hasWork) {
-      goalBar.innerHTML        = '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/></svg> Henüz Log Girilmedi';
-      goalBar.style.background = 'var(--panel)';
-      goalBar.style.color      = 'var(--muted)';
-      goalBar.style.borderColor= 'var(--border)';
+      plain(LIST_IC + ' Henüz Log Girilmedi');
     } else if (!goalMin) {
-      goalBar.innerHTML        = '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/></svg> Hedef Saat Tanımlanmamış';
-      goalBar.style.background = 'var(--panel)';
-      goalBar.style.color      = 'var(--muted)';
-      goalBar.style.borderColor= 'var(--border)';
-    } else if (netDoneMin >= goalMin) {
-      goalBar.textContent      = '✓ Hedef Çalışma Süresi Tamamlandı';
-      goalBar.style.background = 'rgba(100,185,100,.12)';
-      goalBar.style.color      = '#7DBF7D';
-      goalBar.style.borderColor= 'rgba(100,185,100,.3)';
+      plain('<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"/></svg> Hedef Saat Tanımlanmamış');
+    } else if (doneMin >= goalMin) {
+      paint('rgba(100,185,100,.12)', 'var(--cg-ok, #7DBF7D)', 'rgba(100,185,100,.3)', '✓ Hedef Çalışma Süresi Tamamlandı' + (credMs >= 60000 ? ' · ' + (cred.full ? 'tam gün' : lvDur(credMs / 60000)) + ' ' + lvWord + ' dahil' : ''));
     } else {
-      goalBar.textContent      = '◑ Hedef Çalışma Süresi Kısmen Tamamlandı';
-      goalBar.style.background = 'rgba(200,168,75,.1)';
-      goalBar.style.color      = '#C8A84B';
-      goalBar.style.borderColor= 'rgba(200,168,75,.3)';
+      paint('rgba(200,168,75,.1)', 'var(--cg-mid, #C8A84B)', 'rgba(200,168,75,.3)', '◑ Hedef Çalışma Süresi Kısmen Tamamlandı' + (credMs >= 60000 ? ' · ' + lvWord + ' dahil ' + lvDur(doneMin) + ' / ' + lvDur(goalMin) : ''));
     }
   }
 
@@ -4522,7 +4967,7 @@ function renderDayDetail(dateStr) {
   let listHtml = '';
 
   if (recs.length) {
-    listHtml += buildDayTimelineHtml(recs, { animate: true, allowLive: dateStr === dateKey(), newestFirst: false, allowDelete: true });
+    listHtml += buildDayTimelineHtml(recs, { animate: true, allowLive: dateStr === dateKey(), newestFirst: false, allowDelete: true, leaves: izinDay });
   }
 
   // ── İzin kayıtları
@@ -4533,7 +4978,8 @@ function renderDayDetail(dateStr) {
     listHtml += izinDay.map((r, idx) => {
       const saatAraligi = (r.start && r.end) ? `${r.start} – ${r.end}` : (r.start || r.end || '');
       const notHtml = r.note ? `<div style="font-size:.75rem;color:var(--muted);margin-top:2px;">${lvEsc(r.note)}</div>` : '';
-      const globalIdx = izinRecs.findIndex(x => x === r || (x.date===r.date && x.type===r.type && x.start===r.start));
+      const globalIdx = izinRecs.indexOf(r);
+      const grpHtml = lvGroupNote(izinRecs, r);
       return `<div class="log-item" style="flex-direction:column;align-items:stretch;gap:3px;">
         <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
           <div class="log-type">
@@ -4541,11 +4987,12 @@ function renderDayDetail(dateStr) {
             <span class="log-type-text">${lvEsc(r.type || 'İzin')}</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span class="log-time" style="color:var(--green);">${saatAraligi}</span>
+            <span class="log-time" style="color:var(--green);">${saatAraligi || 'Tam gün'}</span>
+            <button class="edit-btn" onclick="editTrackingEntry('izin', ${globalIdx})" title="Düzenle" aria-label="İzni düzenle">${CAL_EDIT_IC}</button>
             <button class="del-btn" onclick="deleteTrackingEntryFromCal('izin', ${globalIdx})" title="Sil"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg></button>
           </div>
         </div>
-        ${notHtml}
+        ${grpHtml}${notHtml}
       </div>`;
     }).join('');
   }
@@ -4558,7 +5005,7 @@ function renderDayDetail(dateStr) {
     listHtml += mesaiDay.map((r, idx) => {
       const saatAraligi = (r.start && r.end) ? `${r.start} – ${r.end}` : (r.start || r.end || '');
       const notHtml = r.note ? `<div style="font-size:.75rem;color:var(--muted);margin-top:2px;">${lvEsc(r.note)}</div>` : '';
-      const globalIdx = mesaiRecs.findIndex(x => x === r || (x.date===r.date && x.type===r.type && x.start===r.start));
+      const globalIdx = mesaiRecs.indexOf(r);
       return `<div class="log-item" style="flex-direction:column;align-items:stretch;gap:3px;">
         <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
           <div class="log-type">
@@ -4567,6 +5014,7 @@ function renderDayDetail(dateStr) {
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="log-time" style="color:var(--amber);">${saatAraligi}</span>
+            <button class="edit-btn" onclick="editTrackingEntry('mesai', ${globalIdx})" title="Düzenle" aria-label="Ekstra mesaiyi düzenle">${CAL_EDIT_IC}</button>
             <button class="del-btn" onclick="deleteTrackingEntryFromCal('mesai', ${globalIdx})" title="Sil"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg></button>
           </div>
         </div>
@@ -4580,6 +5028,7 @@ function renderDayDetail(dateStr) {
 
 // ── ÖZEL ONAY MODALI (confirm() yerine) ────────────────────────
 let _confirmCallback = null;
+let _confirmAlt = null;
 
 function showConfirm(message, callback, opts) {
   opts = opts || {};
@@ -4587,6 +5036,9 @@ function showConfirm(message, callback, opts) {
   document.getElementById('confirm-message').textContent = message;
   document.getElementById('confirm-icon').innerHTML = opts.icon || '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg>';
   document.getElementById('confirm-ok-btn').textContent = opts.okText || 'Sil';
+  _confirmAlt = typeof opts.alt === 'function' ? opts.alt : null;
+  const altBtn = document.getElementById('confirm-alt-btn');
+  if (altBtn) { altBtn.hidden = !_confirmAlt; altBtn.textContent = opts.altText || ''; }
   document.getElementById('confirm-overlay').style.display = 'flex';
 }
 
@@ -4599,20 +5051,26 @@ function confirmOk() {
   }
 }
 
+function confirmAlt() {
+  const cb = _confirmAlt;
+  confirmCancel();
+  if (cb) cb();
+}
+
 function confirmCancel() {
   document.getElementById('confirm-overlay').style.display = 'none';
   _confirmCallback = null;
 }
 
 function deleteTrackingEntryFromCal(mode, idx) {
-  showConfirm('Bu kayıt silinsin mi?', function() {
-    var key  = (mode === 'izin') ? 'mesai_izin_records' : 'mesai_extra_records';
-    var data = JSON.parse(localStorage.getItem(key) || '[]');
-    data.splice(idx, 1);
-    localStorage.setItem(key, JSON.stringify(data));
-    loadTrackingData();
-    renderCalendar();
-    if (calSelectedDate) renderDayDetail(calSelectedDate);
+  var n = lvGroupSize(mode, idx);
+  if (n < 2) { showConfirm('Bu kayıt silinsin mi?', function() { lvRemove(mode, idx, false); }); return; }
+  // Çok günlü iznin bir günü: yalnızca o gün ya da tamamı
+  var arm = window.v32Snap ? window.v32Snap('Kayıt silindi') : null;
+  showConfirm('Bu gün, ' + n + ' günlük bir iznin parçası. Hangisi silinsin?', function() { lvRemove(mode, idx, false); }, {
+    okText: 'Bu günü sil',
+    altText: n + ' günün tamamını sil',
+    alt: function () { lvRemove(mode, idx, true); if (arm && window.v32OfferUndo) window.v32OfferUndo(arm); }
   });
 }
 
@@ -5117,11 +5575,13 @@ function selectIzinSureTipi(tip) {
     document.getElementById('modal-start').value = '';
     document.getElementById('modal-end').value   = '';
   }
+  if (typeof lvRangeRender === 'function') lvRangeRender();
 }
 
 function loadTrackingData() {
   var izinData  = JSON.parse(localStorage.getItem('mesai_izin_records')  || '[]');
   var mesaiData = JSON.parse(localStorage.getItem('mesai_extra_records') || '[]');
+  renderIzinFilter(izinData);
   renderTrackingList('izin-list',  izinData,  'izin');
   renderTrackingList('mesai-list', mesaiData, 'mesai');
   if (typeof renderLeaveHero === 'function') renderLeaveHero(izinData, mesaiData);
@@ -5136,31 +5596,35 @@ function renderTrackingList(containerId, data, mode) {
     el.innerHTML = '<div class="tracking-empty"><img class="tracking-empty-img" src="' + emptyImg + '" alt="' + emptyAlt + '">Henüz kayıt eklenmedi.</div>';
     return;
   }
-  var sorted = data.slice().sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  // Çok günlü izin tek kart olarak görünür (V37)
+  var cards = lvCards(data);
+  if (mode === 'izin') cards = cards.filter(lvFilterMatch);
+  if (!cards.length) { el.innerHTML = '<div class="lv-fnone">Bu süzgeçle kayıt yok.</div>'; return; }
+  cards.sort(function(a, b) { return b.from.localeCompare(a.from); });
   var monthCount = {};
-  sorted.forEach(function(it) { var k = String(it.date || '').slice(0, 7); monthCount[k] = (monthCount[k] || 0) + 1; });
+  cards.forEach(function(c) { var k = c.from.slice(0, 7); monthCount[k] = (monthCount[k] || 0) + 1; });
   var html = '';
   var lastMonth = null;
-  for (var i = 0; i < sorted.length; i++) {
-    var item = sorted[i];
-    var originalIdx = data.indexOf(item);
-    var d = lvParseDate(item.date);
-    var mk = String(item.date || '').slice(0, 7);
+  for (var i = 0; i < cards.length; i++) {
+    var card = cards[i], item = card.item;
+    var originalIdx = card.idx;
+    var d = lvParseDate(card.from);
+    var mk = card.from.slice(0, 7);
     if (mk !== lastMonth) {
       lastMonth = mk;
       html += '<div class="lv-month">' + (d ? LV_MONTHS[d.getMonth()] + ' ' + d.getFullYear() : 'Tarihsiz') +
               '<span>' + monthCount[mk] + ' kayıt</span></div>';
     }
     var st = lvStyle(item.type, mode);
-    var when = d ? lvDayLabel(d) : lvEsc(item.date || '');
+    var when = card.n > 1 ? lvSpanLabel(card.from, card.to) : (d ? lvDayLabel(d) : lvEsc(item.date || ''));
     var timeStr = '';
     if (item.start && item.end) {
       var span = lvSpanMin(item.start, item.end);
-      timeStr = lvEsc(item.start) + '–' + lvEsc(item.end) + (span ? ' · <b class="lv-dur">' + lvDur(span) + '</b>' : '');
+      timeStr = (card.n > 1 ? 'her gün ' : '') + lvEsc(item.start) + '–' + lvEsc(item.end) + (span ? ' · <b class="lv-dur">' + (card.n > 1 ? card.n + ' × ' : '') + lvDur(span) + '</b>' : '');
     } else if (item.start || item.end) {
       timeStr = lvEsc(item.start || item.end);
     } else if (mode === 'izin') {
-      timeStr = '<b class="lv-dur">Tam gün</b>';
+      timeStr = '<b class="lv-dur">' + (card.n > 1 ? card.n + ' gün' : 'Tam gün') + '</b>';
     }
     html += '<div class="tracking-item lv-item" style="--lv-c:' + st.c + '">';
     html += '<span class="lv-ic">' + lvIcon(st.i) + '</span>';
@@ -5440,7 +5904,7 @@ function renderLeaveHero(izinData, mesaiData) {
     sumEl.textContent = n ? 'Bu ay ' + (mins ? '+' + lvDur(mins) + ' · ' : '') + n + ' kayıt' : 'Bu ay kayıt yok';
   }
   var izSub = document.getElementById('lv-izin-sub');
-  if (izSub) izSub.textContent = izinData.length ? 'Toplam ' + izinData.length + ' kayıt' : 'İzin kullanımlarınızı kaydedin';
+  if (izSub) izSub.textContent = izinData.length ? 'Toplam ' + lvCards(izinData).length + ' kayıt' : 'İzin kullanımlarınızı kaydedin';
 }
 
 var _lvDaysTouched = false;
@@ -5538,6 +6002,169 @@ function saveLeaveSettings() {
 
 var trackingEditIdx = -1;
 
+// ── V37: ÇOK GÜNLÜ İZİN ─────────────────────────────────────────
+// Her gün ayrı kayıt olarak saklanır ({type,date,start,end,note}); aynı izne ait günler ortak bir "grp" taşır.
+// Böylece bakiye, rapor, takvim, Excel, yedek ve eski sürümler hiçbir şey değişmeden doğru çalışır.
+function lvGroupOf(data, item) {
+  return item && item.grp ? data.filter(function (x) { return x && x.grp === item.grp; }) : (item ? [item] : []);
+}
+// Listede görünen kartlar: tek kayıt ya da bir grup
+function lvCards(data) {
+  var out = [], by = {};
+  (data || []).forEach(function (it, i) {
+    if (!it) return;
+    var ds = String(it.date || ''), c = it.grp ? by[it.grp] : null;
+    if (!c) {
+      c = { item: it, idx: i, recs: [], from: ds, to: ds, n: 0 };
+      out.push(c); if (it.grp) by[it.grp] = c;
+    }
+    c.recs.push(it); c.n++;
+    if (ds < c.from) c.from = ds;
+    if (ds > c.to) c.to = ds;
+  });
+  return out;
+}
+function lvSpanLabel(a, b) {
+  var x = lvParseDate(a), y = lvParseDate(b);
+  if (!x || !y) return lvEsc(a + ' – ' + b);
+  if (a.slice(0, 7) === b.slice(0, 7)) return x.getDate() + '–' + y.getDate() + ' ' + LV_MONTHS[y.getMonth()];
+  return x.getDate() + ' ' + LV_MONTHS[x.getMonth()] + ' – ' + y.getDate() + ' ' + LV_MONTHS[y.getMonth()];
+}
+// Takvim gün detayında: bu gün daha uzun bir iznin parçasıysa
+function lvGroupNote(data, item) {
+  var g = lvGroupOf(data, item);
+  if (g.length < 2) return '';
+  var c = lvCards(g)[0];
+  return '<div class="cal-lv-grp">' + lvSpanLabel(c.from, c.to) + ' · ' + c.n + ' günlük iznin parçası</div>';
+}
+var _lvPick = { on: {}, own: {}, prevS: '' };
+function lvIsWorkday(ds) {
+  var dow = lvParseDate(ds).getDay(), sc = loadWorkSchedule();
+  if (sc && (sc.weekdays || []).length) return sc.weekdays.indexOf(dow) >= 0 || !!(sc.weekendEnabled && (sc.weekendDays || []).indexOf(dow) >= 0);
+  for (var i = 0; i < 7; i++) if (getTargetMinutesForDay(i) > 0) return getTargetMinutesForDay(dow) > 0;
+  return dow >= 1 && dow <= 5;
+}
+// Aralıktaki günün varsayılanı: çalışma günüyse seçili; hafta tatili, resmi tatil ve zaten izinli gün atlanır
+function lvDayDefault(ds, fullDays) {
+  var h = holidayInfo(ds);
+  if (h && !h.half) return { on: false, why: h.name };
+  if (!lvIsWorkday(ds)) return { on: false, why: 'tatil günü' };
+  if (fullDays[ds] && !_lvPick.own[ds]) return { on: false, why: 'izin var' };
+  return { on: true, why: h ? 'arife' : '' };
+}
+function lvRangeList() {
+  var a = lvParseDate(document.getElementById('modal-date').value), b = lvParseDate(document.getElementById('modal-date-end').value), out = [];
+  if (!a) return out;
+  if (!b) b = a;
+  for (var d = new Date(a); d <= b && out.length < 400; d.setDate(d.getDate() + 1)) out.push(lvIso(d));
+  return out;
+}
+function lvRangeState() {
+  var full = {};
+  try { JSON.parse(localStorage.getItem('mesai_izin_records') || '[]').forEach(function (r) { if (r && !(r.start && r.end)) full[r.date] = true; }); } catch (e) {}
+  return lvRangeList().map(function (ds) {
+    var df = lvDayDefault(ds, full);
+    return { ds: ds, on: ds in _lvPick.on ? _lvPick.on[ds] : df.on, why: df.why };
+  });
+}
+function lvPickedDates() {
+  var L = lvRangeState();
+  if (L.length === 1) return [L[0].ds]; // tek gün: hangi gün seçildiyse o
+  return L.filter(function (x) { return x.on; }).map(function (x) { return x.ds; });
+}
+// Formu aç: item yoksa bugün; varsa kaydın (ya da grubun) günleri
+function lvRangeInit(mode, data, item) {
+  var one = mode !== 'izin', s = document.getElementById('modal-date'), e = document.getElementById('modal-date-end');
+  document.getElementById('modal-date-row').classList.toggle('one', one);
+  document.getElementById('modal-date-end-group').style.display = one ? 'none' : '';
+  document.getElementById('modal-date-lbl').textContent = one ? 'Tarih' : 'Başlangıç';
+  _lvPick = { on: {}, own: {}, prevS: '' };
+  if (item && !one) {
+    var c = lvCards(lvGroupOf(data, item))[0];
+    s.value = c.from; e.value = c.to;
+    c.recs.forEach(function (r) { _lvPick.own[r.date] = true; });
+    if (c.n > 1) lvRangeList().forEach(function (ds) { _lvPick.on[ds] = !!_lvPick.own[ds]; });
+  } else e.value = s.value;
+  _lvPick.prevS = s.value;
+  lvRangeRender();
+}
+function lvRangeChange(w) {
+  var s = document.getElementById('modal-date'), e = document.getElementById('modal-date-end');
+  if (trackingModalMode !== 'izin') return;
+  // Tek günlük seçimde bitiş başlangıcı izler
+  if (w === 's' && s.value && (!e.value || e.value === _lvPick.prevS || e.value < s.value)) e.value = s.value;
+  _lvPick.prevS = s.value;
+  lvRangeRender();
+}
+function lvToggleDay(ds) {
+  var cur = lvRangeState().filter(function (x) { return x.ds === ds; })[0];
+  if (!cur) return;
+  _lvPick.on[ds] = !cur.on;
+  lvRangeRender();
+  var b = document.querySelector('.lv-day[data-d="' + ds + '"]'); if (b) b.focus({ preventScroll: true });
+}
+function lvRangeRender() {
+  var box = document.getElementById('lv-days-box'), info = document.getElementById('izin-gunluk-info');
+  if (!box) return;
+  var L = trackingModalMode === 'izin' ? lvRangeState() : [], many = L.length > 1;
+  if (info) info.textContent = (many ? 'Her gün' : 'O günün') + (many ? ', haftalık programdaki mesai süresi kadar hesaba katılır.' : ' haftalık programdaki mesai süresi kadar hesaba katılır.');
+  box.hidden = !many;
+  if (!many) { box.innerHTML = ''; return; }
+  var old = box.querySelector('.lv-dgrid'), top = old ? old.scrollTop : 0;
+  var type = document.getElementById('modal-type').value, st = document.getElementById('modal-start').value, en = document.getElementById('modal-end').value;
+  var on = L.filter(function (x) { return x.on; }), hourly = izinSureTipi === 'saatlik', days = 0;
+  on.forEach(function (x) { days += lvDayFraction({ date: x.ds, start: hourly ? st : '', end: hourly ? en : '' }); });
+  var h = '<div class="lv-dgrid" role="group" aria-label="İzinli günler">';
+  L.forEach(function (x) {
+    var d = lvParseDate(x.ds);
+    h += '<button type="button" class="lv-day" data-d="' + x.ds + '" aria-pressed="' + x.on + '" onclick="lvToggleDay(\'' + x.ds + '\')"' + (x.why ? ' title="' + lvEsc(x.why) + '"' : '') + '>' +
+         '<span>' + d.getDate() + ' ' + DAY_SHORT[d.getDay()] + '</span>' + (x.why ? '<small>' + lvEsc(x.why) + '</small>' : '') + '</button>';
+  });
+  h += '</div><div class="lv-dsum" aria-live="polite"><b>' + on.length + ' gün</b> kaydedilecek' + (hourly ? ', her gün aynı saatlerde' : '') +
+       (L.length > on.length ? ' · ' + (L.length - on.length) + ' gün atlandı' : '') + '. ' +
+       (type === LV_ANNUAL_TYPE ? (on.length && !(hourly && !(st && en)) ? 'Yıllık izin hakkından <b>' + lvNum(days) + ' gün</b> düşer. ' : '') : 'Yıllık izin hakkından düşmez. ') +
+       'Bir günü eklemek ya da çıkarmak için dokun.</div>';
+  box.innerHTML = h;
+  var g = box.querySelector('.lv-dgrid'); if (g) g.scrollTop = top;
+}
+
+// ── V37: İZİN SÜZGECİ (tür + yıl) — yalnızca listeyi etkiler, saklanmaz ──
+var _lvF = { type: '', year: '' };
+function lvFilterMatch(c) {
+  return (!_lvF.type || c.item.type === _lvF.type) &&
+         (!_lvF.year || c.recs.some(function (r) { return String(r.date || '').slice(0, 4) === _lvF.year; }));
+}
+function lvFilterSet(k, v) { _lvF[k] = v; loadTrackingData(); }
+function lvFilterClear() { _lvF = { type: '', year: '' }; loadTrackingData(); }
+function renderIzinFilter(izinData) {
+  var box = document.getElementById('lv-filter'); if (!box) return;
+  var cards = lvCards(izinData), types = [], years = [];
+  cards.forEach(function (c) {
+    if (types.indexOf(c.item.type) < 0) types.push(c.item.type);
+    c.recs.forEach(function (r) { var y = String(r.date || '').slice(0, 4); if (y && years.indexOf(y) < 0) years.push(y); });
+  });
+  types.sort(function (a, b) { var i = IZIN_TURLERI.indexOf(a), j = IZIN_TURLERI.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+  years.sort().reverse();
+  if (_lvF.type && types.indexOf(_lvF.type) < 0) _lvF.type = '';
+  if (_lvF.year && years.indexOf(_lvF.year) < 0) _lvF.year = '';
+  box.hidden = cards.length < 2;
+  if (box.hidden) { _lvF = { type: '', year: '' }; box.innerHTML = ''; return; }
+  function cnt(t, y) { var f = _lvF; _lvF = { type: t, year: y }; var n = cards.filter(lvFilterMatch).length; _lvF = f; return n; }
+  function opt(v, l, sel) { return '<option value="' + lvEsc(v) + '"' + (v === sel ? ' selected' : '') + '>' + lvEsc(l) + '</option>'; }
+  var h = '<div class="select-wrapper"><select class="form-select' + (_lvF.type ? ' on' : '') + '" id="lv-f-type" aria-label="İzin türüne göre süz" onchange="lvFilterSet(\'type\', this.value)">' +
+    opt('', 'Tüm türler (' + cnt('', _lvF.year) + ')', _lvF.type) + types.map(function (t) { return opt(t, (t || 'İzin') + ' (' + cnt(t, _lvF.year) + ')', _lvF.type); }).join('') + '</select></div>' +
+    '<div class="select-wrapper"><select class="form-select' + (_lvF.year ? ' on' : '') + '" id="lv-f-year" aria-label="Yıla göre süz" onchange="lvFilterSet(\'year\', this.value)">' +
+    opt('', 'Tüm yıllar', _lvF.year) + years.map(function (y) { return opt(y, y, _lvF.year); }).join('') + '</select></div>';
+  if (_lvF.type || _lvF.year) {
+    var n = 0, days = 0;
+    cards.filter(lvFilterMatch).forEach(function (c) {
+      n++; c.recs.forEach(function (r) { if (!_lvF.year || String(r.date || '').slice(0, 4) === _lvF.year) days += lvDayFraction(r); });
+    });
+    h += '<div class="lv-fsum" aria-live="polite"><span><b>' + n + '</b> kayıt · toplam <b>' + lvNum(days) + ' gün</b></span><button type="button" class="lv-fclr" onclick="lvFilterClear()">Süzgeci temizle</button></div>';
+  }
+  box.innerHTML = h;
+}
+
 function openTrackingModal(mode) {
   trackingModalMode = mode;
   trackingEditIdx   = -1;
@@ -5552,7 +6179,7 @@ function openTrackingModal(mode) {
     opts += '<option value="' + types[i] + '">' + types[i] + '</option>';
   }
   select.innerHTML = opts;
-  dateEl.value = new Date().toISOString().slice(0, 10);
+  dateEl.value = dateKey(); // yerel tarih (UTC, 00:00–03:00 arası dünü veriyordu)
   document.getElementById('modal-start').value = '';
   document.getElementById('modal-end').value   = '';
   document.getElementById('modal-note').value  = '';
@@ -5568,6 +6195,7 @@ function openTrackingModal(mode) {
     izinTipGroup.style.display = 'none';
     saatRow.style.display = 'grid';
   }
+  lvRangeInit(mode, [], null);
 
   modal.classList.add('open');
 }
@@ -5614,6 +6242,7 @@ function editTrackingEntry(mode, idx) {
     document.getElementById('modal-start').value = item.start || '';
     document.getElementById('modal-end').value   = item.end   || '';
   }
+  lvRangeInit(mode, data, item);
 
   modal.classList.add('open');
 }
@@ -5635,46 +6264,73 @@ function saveTrackingEntry() {
   var note  = document.getElementById('modal-note').value.trim();
   var errEl = document.getElementById('tracking-modal-error');
   errEl.style.display = 'none';
-  if (!date) {
-    errEl.textContent = 'Lütfen tarih seçin.';
-    errEl.style.display = 'block';
-    return;
-  }
+  function bad(msg) { errEl.textContent = msg; errEl.style.display = 'block'; errEl.scrollIntoView({ block: 'nearest' }); }
+  if (!date) { bad('Lütfen tarih seçin.'); return; }
   if (trackingModalMode === 'izin') {
     if (izinSureTipi === 'saatlik') {
-      if (!start || !end) {
-        errEl.textContent = 'Lütfen başlangıç ve bitiş saatini girin.';
-        errEl.style.display = 'block';
-        return;
-      }
+      if (!start || !end) { bad('Lütfen başlangıç ve bitiş saatini girin.'); return; }
     } else {
       start = ''; end = ''; // günlük izin: saat aralığı yok, hesaplama o günün mesai süresi kadar yapılır
     }
   }
-  var entry = { type: type, date: date, start: start, end: end, note: note };
+  var dates = [date];
+  if (trackingModalMode === 'izin') {
+    var bit = document.getElementById('modal-date-end').value;
+    var hata = bit && bit < date ? 'Bitiş tarihi başlangıçtan önce olamaz.'
+             : (lvRangeList().length > 366 ? 'Tek seferde en fazla 1 yıllık izin girilebilir.' : '');
+    if (!hata) { dates = lvPickedDates(); if (!dates.length) hata = 'En az bir gün seçin.'; }
+    if (hata) { bad(hata); return; }
+  }
   var key   = (trackingModalMode === 'izin') ? 'mesai_izin_records' : 'mesai_extra_records';
   var data  = JSON.parse(localStorage.getItem(key) || '[]');
-  if (trackingEditIdx >= 0) {
-    data[trackingEditIdx] = entry;        // güncelle
+  var old   = trackingEditIdx >= 0 ? data[trackingEditIdx] : null;
+  var grp   = dates.length > 1 ? ((old && old.grp) || 'g' + Date.now().toString(36)) : '';
+  var fresh = dates.map(function (ds) {
+    var entry = { type: type, date: ds, start: start, end: end, note: note };
+    if (grp) entry.grp = grp;
+    return entry;
+  });
+  if (old) {
+    // güncelle: eski kaydın (ya da grubun bütün günlerinin) yerine geçer
+    var same = lvGroupOf(data, old), at = data.indexOf(same[0]);
+    data = data.filter(function (x) { return same.indexOf(x) < 0; });
+    data.splice.apply(data, [at, 0].concat(fresh));
   } else {
-    data.push(entry);                     // yeni ekle
+    data = data.concat(fresh);            // yeni ekle
   }
   localStorage.setItem(key, JSON.stringify(data));
   document.getElementById('tracking-modal').classList.remove('open');
   trackingEditIdx = -1;
+  // Yeni kayıt etkin süzgece uymuyorsa listede kaybolmasın
+  if (key === 'mesai_izin_records' && !lvCards(fresh).some(lvFilterMatch)) _lvF = { type: '', year: '' };
+  lvAfterChange();
+  if (fresh.length > 1) showToast('✅ ' + fresh.length + ' günlük izin kaydedildi');
+}
+// İzin / ekstra mesai değişince ilgili bütün görünümler yenilenir
+function lvAfterChange() {
   loadTrackingData();
   renderCalendar();
+  if (calSelectedDate) renderDayDetail(calSelectedDate);
+  renderTodayLog({ live: true });
+  updateSummary();
 }
 
+function lvRemove(mode, idx, all) {
+  var key  = (mode === 'izin') ? 'mesai_izin_records' : 'mesai_extra_records';
+  var data = JSON.parse(localStorage.getItem(key) || '[]');
+  var g = all ? lvGroupOf(data, data[idx]) : [data[idx]];
+  data = data.filter(function (x, i) { return i !== idx && g.indexOf(x) < 0; });
+  localStorage.setItem(key, JSON.stringify(data));
+  lvAfterChange();
+}
+function lvGroupSize(mode, idx) {
+  if (mode !== 'izin') return 1;
+  var data = JSON.parse(localStorage.getItem('mesai_izin_records') || '[]');
+  return lvGroupOf(data, data[idx]).length;
+}
 function deleteTrackingEntry(mode, idx) {
-  showConfirm('Bu kayıt silinsin mi?', function() {
-    var key  = (mode === 'izin') ? 'mesai_izin_records' : 'mesai_extra_records';
-    var data = JSON.parse(localStorage.getItem(key) || '[]');
-    data.splice(idx, 1);
-    localStorage.setItem(key, JSON.stringify(data));
-    loadTrackingData();
-    renderCalendar();
-  });
+  var n = lvGroupSize(mode, idx);
+  showConfirm(n > 1 ? n + ' günlük iznin tamamı silinsin mi?' : 'Bu kayıt silinsin mi?', function() { lvRemove(mode, idx, true); });
 }
 
 document.addEventListener('DOMContentLoaded', loadTrackingData);
@@ -5837,14 +6493,10 @@ async function exportAllExcel() {
   var izinRaw  = JSON.parse(localStorage.getItem('mesai_izin_records')  || '[]');
   var mesaiRaw = JSON.parse(localStorage.getItem('mesai_extra_records') || '[]');
 
-  // Tarihe göre grupla
-  var dayMap = {};
-  for (var ri = 0; ri < allRecs.length; ri++) {
-    var rec = allRecs[ri];
-    if (!rec || !rec.date) continue;
-    if (!dayMap[rec.date]) dayMap[rec.date] = [];
-    dayMap[rec.date].push(rec);
-  }
+  // Günlere ayır: ortak gün hesabı (V37). Gece vardiyasının bütün kayıtları giriş gününde toplanır.
+  var dayStats = shiftDays(allRecs), dayMap = {}, izinByDay = {};
+  Object.keys(dayStats).forEach(function (k) { if (dayStats[k].recs.length) dayMap[k] = dayStats[k].recs; });
+  izinRaw.forEach(function (r) { if (r && r.date) (izinByDay[r.date] = izinByDay[r.date] || []).push(r); });
   var dateKeys = Object.keys(dayMap).sort().reverse();
 
   // ─── Günlük özet satırları + genel toplamlar (Özet sayfası için de kullanılır) ───
@@ -5853,6 +6505,7 @@ async function exportAllExcel() {
   for (var di = 0; di < dateKeys.length; di++) {
     var d = dateKeys[di];
     var dayRecs = dayMap[d].slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+    var DS = dayStats[d], closed = DS.shifts.filter(function (x) { return !x.live; });
     var girisler  = dayRecs.filter(function(r){ return r.type === 'giris'; });
     var cikislar  = dayRecs.filter(function(r){ return r.type === 'cikis'; });
     var molaBas   = dayRecs.filter(function(r){ return r.type === 'mola-bas'; });
@@ -5861,6 +6514,9 @@ async function exportAllExcel() {
     var gorevBit0 = dayRecs.filter(function(r){ return r.type === 'gorev-bit'; });
     var girisTime = girisler.length  ? girisler[0].time  : '';
     var cikisTime = cikislar.length  ? cikislar[cikislar.length-1].time  : '';
+    if (DS.live) cikisTime = 'Devam ediyor';
+    else if (DS.overnight && cikisTime) cikisTime += ' (ertesi gün)';
+    else if (DS.girisN && !closed.length) cikisTime = 'Çıkış eksik';
 
     var totalMolaDk = 0;
     for (var mi = 0; mi < Math.min(molaBas.length, molaBit.length); mi++) {
@@ -5875,12 +6531,22 @@ async function exportAllExcel() {
 
     var totalCalisDk = '';
     var netDkNum = 0;
-    if (girisler.length && cikislar.length) {
-      var gTs = girisler[0].ts, cTs = cikislar[cikislar.length-1].ts;
-      if (gTs && cTs && cTs > gTs) {
-        netDkNum = Math.round((cTs - gTs) / 60000) - totalMolaDk;
-        totalCalisDk = fmtDkStr(netDkNum);
-      }
+    // Net = her giriş–çıkış çiftinin süresi − molaları; çıkış ile yeniden giriş arası sayılmaz
+    if (closed.length) {
+      closed.forEach(function (x) {
+        netDkNum += Math.round((x.e - x.s) / 60000);
+        x.brk.forEach(function (b) { netDkNum -= Math.round((b[1] - b[0]) / 60000); });
+      });
+      if (!DS.live) netDkNum -= Math.round(DS.cutMs / 60000);
+      netDkNum = Math.max(0, netDkNum);
+      totalCalisDk = fmtDkStr(netDkNum);
+    }
+    var izTxt = '';
+    if (izinByDay[d]) {
+      var izT = getTargetMinutesForDate(d);
+      izTxt = izinDayCredit(izinByDay[d], spanMinus(DS.inSpans, DS.brkSpans), (izT || 0) * 60000, DS.netMs).items.map(function (it) {
+        return (it.full ? 'Tam gün ' : fmtDkStr(it.ms / 60000) + ' ') + (it.rec.type || 'İzin');
+      }).join(' | ');
     }
     if (girisler.length) workDayCount++;
     grandNetDk   += Math.max(0, netDkNum);
@@ -5890,9 +6556,11 @@ async function exportAllExcel() {
     var molaStr = totalMolaDk > 0 ? fmtDkStr(totalMolaDk) : '';
     var olaylar = dayRecs.map(function(r){
       var lbl = {giris:'Giriş',cikis:'Çıkış','mola-bas':'Mola Başlangıç','mola-bit':'Mola Bitiş','gorev-bas':'Göreve Çıkış','gorev-bit':'Görevden Dönüş'}[r.type]||r.type;
-      return lbl + ' ' + (r.time||'');
+      return lbl + ' ' + (r.time||'') + (r.date && r.date !== d ? ' (ertesi gün)' : '');
     }).join(' | ');
-    workRows.push([d, girisTime, cikisTime, totalCalisDk, molaStr, molaBas.length, olaylar]);
+    if (!DS.live && DS.cutMs >= 60000) olaylar += ' | Kullanılmayan mola: ' + fmtDkStr(DS.cutMs / 60000) + ' nete eklenmedi';
+    if (DS.long) olaylar += ' | Çıkış unutulmuş olabilir: ' + fmtDkStr(DS.longMs / 60000) + ' hesaba katılmadı';
+    workRows.push([d, girisTime, cikisTime, totalCalisDk, molaStr, molaBas.length, izTxt, olaylar]);
   }
 
   // İzin toplamları
@@ -5901,8 +6569,8 @@ async function exportAllExcel() {
   for (var izS = 0; izS < izinRaw.length; izS++) {
     var izr = izinRaw[izS];
     if (izr.start && izr.end) {
-      var izs = targetToMinutes(izr.start), ize = targetToMinutes(izr.end);
-      if (izs != null && ize != null && ize > izs) izinSureDk += (ize - izs);
+      var izSp = izinSpan(izr); // gece yarısını geçen izin de sayılır
+      if (izSp) izinSureDk += Math.round((izSp[1] - izSp[0]) / 60000);
     }
   }
 
@@ -5989,9 +6657,9 @@ async function exportAllExcel() {
   // ═══════════════════════════════════════════════
   // SAYFA 1: İŞ KAYITLARI (Günlük özet + toplam satırı)
   // ═══════════════════════════════════════════════
-  var workHeaders = ['Tarih', 'İşe Giriş', 'İşten Çıkış', 'Net Çalışma', 'Toplam Mola', 'Mola Sayısı', 'Günlük Hareketler'];
-  var workTotalRow = ['TOPLAM', '', '', fmtDkStr(grandNetDk), fmtDkStr(grandMolaDk), '', workDayCount + ' çalışma günü'];
-  buildTableSheet(wb, 'İş Kayıtları', workHeaders, workRows, [14,12,12,14,13,13,50], workTotalRow);
+  var workHeaders = ['Tarih', 'İşe Giriş', 'İşten Çıkış', 'Net Çalışma', 'Toplam Mola', 'Mola Sayısı', 'İzin / Görevlendirme', 'Günlük Hareketler'];
+  var workTotalRow = ['TOPLAM', '', '', fmtDkStr(grandNetDk), fmtDkStr(grandMolaDk), '', '', workDayCount + ' çalışma günü'];
+  buildTableSheet(wb, 'İş Kayıtları', workHeaders, workRows, [14,12,22,14,13,13,30,60], workTotalRow);
 
   // ═══════════════════════════════════════════════
   // SAYFA 2: HAREKET DETAYLARI
@@ -6615,6 +7283,7 @@ var DAY_SHORT = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 var DAY_FULL  = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 
 function updateTargetsButtonUI() {
+  if (typeof window.brkRowUpdate === 'function') window.brkRowUpdate();
   var t   = loadTargets();
   var sub = document.getElementById('targets-btn-sub');
   if (!sub) return;
@@ -6802,7 +7471,7 @@ function getTargetMinutesForDay(dow) {
 function getTodayTargets() {
   var r = _getTodayTargetsBase();
   if (!r) return r;
-  var h = holidayDeductInfo(dateKey());
+  var h = holidayDeductInfo(todayWorkDs());
   if (!h) return r;
   if (!h.half) return null;
   return { workMin: Math.round(r.workMin / 2), breakMin: r.breakMin ? Math.round(r.breakMin / 2) : r.breakMin };
@@ -6810,7 +7479,7 @@ function getTodayTargets() {
 function _getTodayTargetsBase() {
   var t = loadTargets();
   if (!t) return null;
-  var dow = new Date().getDay();
+  var dow = lvParseDate(todayWorkDs()).getDay(); // V37: mesainin başladığı gün
   if (t.days) {
     var entry = t.days[dow];
     if (!entry) return null;
@@ -6845,6 +7514,8 @@ function openRangeReportModal() {
   document.getElementById('range-report-results').style.display = 'none';
   var exportBtnReset = document.getElementById('range-export-btn');
   if (exportBtnReset) exportBtnReset.style.display = 'none';
+  var pdfBtnReset = document.getElementById('range-pdf-btn');
+  if (pdfBtnReset) pdfBtnReset.style.display = 'none';
   // Varsayılan tarihler "Bu ay" kısayoluyla aynıdır → onu seçili göster
   _rrMode = 'month'; _rrOff = 0; _rrSync();
   document.getElementById('range-report-overlay').style.display = 'flex';
@@ -6961,6 +7632,9 @@ function _rrOnManualEdit() {
   if (el) { el.addEventListener('change', _rrOnManualEdit); el.addEventListener('input', _rrOnManualEdit); }
 });
 
+function _rrChip(gv, txt, wrap) {
+  return '<span class="rr-chip ' + (gv ? 'rr-gv' : 'rr-iz') + (wrap ? ' rr-wrap' : '') + '">' + lvIcon(gv ? 'handshake' : 'umbrella') + '<span>' + lvEsc(txt) + '</span></span>';
+}
 function generateRangeReport() {
   var startVal = document.getElementById('range-start').value;
   var endVal   = document.getElementById('range-end').value;
@@ -7001,45 +7675,29 @@ function generateRangeReport() {
   var MONTHS_TR_SHORT = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 
   var totalWorkMs = 0, totalBreakMs = 0, totalGorevMs = 0, totalTargetMs = 0, totalIzinMs = 0;
+  var totalGvMs = 0;               // totalIzinMs'in görevlendirme kısmı (V36)
+  var totalCutMs = 0;              // nete eklenmeyen kullanılmamış mola (V38)
   var activeDays = 0;
-  var izinDays = 0;
+  var izinDays = 0, gvDays = 0;
   var listHtml = '';
   var rangeDayRows = []; // Excel'e aktarım için günlük satırlar
+  var rangeDays = [];    // PDF için günlük ayrıntı (V37)
+  var dayStats = shiftDays(allRecs);
 
   for (var i = 0; i < days.length; i++) {
     var dateStr = days[i];
-    var dayRecs = allRecs.filter(function(r){ return r && r.date === dateStr; })
-                         .sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
-
     // Bu güne ait izin kayıtları
     var dayIzinRecs = allIzinRecs.filter(function(r){ return r && r.date === dateStr; });
 
-    // Çalışma, mola ve görev süresi hesapla
-    var workMs = 0, breakMs = 0, gorevMs = 0;
-    var lastIn = null, lastBreakStart = null, lastGorevStart = null;
-    for (var j = 0; j < dayRecs.length; j++) {
-      var r = dayRecs[j];
-      if (r.type === 'giris')    { lastIn = r.ts; }
-      if (r.type === 'cikis')    { if (lastIn) { workMs += r.ts - lastIn; lastIn = null; } }
-      if (r.type === 'mola-bas') { lastBreakStart = r.ts; }
-      if (r.type === 'mola-bit') { if (lastBreakStart) { breakMs += r.ts - lastBreakStart; lastBreakStart = null; } }
-      if (r.type === 'gorev-bas') { lastGorevStart = r.ts; }
-      if (r.type === 'gorev-bit') { if (lastGorevStart) { gorevMs += r.ts - lastGorevStart; lastGorevStart = null; } }
-    }
-    // Süren mesai (henüz çıkış yok): Özet ve Analiz gibi şu ana kadar sayılır.
-    // Aksi halde bugünün molası sayılıp çalışması sayılmaz ve net toplam yanlış düşer.
-    var isLiveDay = false;
-    if (lastIn && state && state.isWorking && state.workStart && dateStr === dateKey(new Date(state.workStart))) {
-      var nowTs = Date.now();
-      workMs += Math.max(0, nowTs - lastIn);
-      if (lastBreakStart && state.isOnBreak) breakMs += Math.max(0, nowTs - lastBreakStart);
-      if (lastGorevStart && state.isOnGorev) gorevMs += Math.max(0, nowTs - lastGorevStart);
-      isLiveDay = true;
-    }
-    var netMs = Math.max(0, workMs - breakMs);
+    // Çalışma, mola ve görev: ortak gün hesabı (V37). Gece vardiyası giriş gününe yazılır,
+    // süren mesai şu ana kadar sayılır, çıkışı eksik vardiya toplama katılmaz.
+    var D = dayStats[dateStr] || shiftDayNew(dateStr);
+    var workMs = D.workMs, breakMs = D.breakMs, gorevMs = D.gorevMs, netMs = D.netMs;
+    var inSpans = D.inSpans, brkSpans = D.brkSpans; // izinle çakışan çalışmayı iki kez saymamak için
+    var isLiveDay = D.live;
 
     // Kayıt olan günler (mesai veya izin)
-    var hasWork = workMs > 0 || dayRecs.some(function(r){ return r.type === 'giris'; });
+    var hasWork = D.girisN > 0;
     var hasIzin = dayIzinRecs.length > 0;
 
     if (!hasWork && !hasIzin) continue;
@@ -7050,43 +7708,44 @@ function generateRangeReport() {
     var dayLabel = DAYS_TR[dObj.getDay()] + ', ' + dObj.getDate() + ' ' + MONTHS_TR_SHORT[dObj.getMonth()];
     var dayTargetMin = getTargetMinutesForDate(dateStr);
 
-    // Bu güne ait izin süresini hesapla: saat aralığı girilmişse o kadar,
-    // tam gün izinse (saat girilmemişse) günün hedef süresi kadar sayılır.
-    var dayIzinMs = 0;
-    if (hasIzin) {
-      var hasFullDayIzin = false, partialIzinMs = 0;
-      for (var izI = 0; izI < dayIzinRecs.length; izI++) {
-        var izR = dayIzinRecs[izI];
-        if (izR.start && izR.end) {
-          var sMin = targetToMinutes(izR.start), eMin = targetToMinutes(izR.end);
-          if (sMin != null && eMin != null && eMin > sMin) partialIzinMs += (eMin - sMin) * 60000;
-        } else {
-          hasFullDayIzin = true;
-        }
-      }
-      dayIzinMs = hasFullDayIzin ? (dayTargetMin ? dayTargetMin * 60000 : 0) : partialIzinMs;
-    }
+    // Bu güne ait izin + görevlendirme süresi (kural: izinDayCredit). Mesai içinde geçen izin dakikaları
+    // zaten çalışma olarak sayıldığından ikinci kez eklenmez; gece yarısını geçen aralıklar da sayılır.
+    var dayCr = izinDayCredit(dayIzinRecs, spanMinus(inSpans, brkSpans), dayTargetMin ? dayTargetMin * 60000 : 0, netMs);
+    var dayIzinMs = dayCr.ms, dayGvMs = dayCr.gorevMs, dayLvMs = dayCr.izinMs;
+    var hasGv = dayIzinRecs.some(izinIsGorev);
 
     // Hedef süresi, o gün çalışılmış veya izinli olmasından bağımsız olarak toplanır
     if (dayTargetMin) totalTargetMs += dayTargetMin * 60000;
     totalIzinMs += dayIzinMs;
+    totalGvMs += dayGvMs;
 
     // Net süre (izin dahil) — Excel satırında ve kart renginde ortak kullanılır
     var dayNetMs = netMs + dayIzinMs;
 
     // Bu günün izin kayıtlarının tür/saat/not detayı (Excel'e aktarım için)
-    var izinDetayStr = dayIzinRecs.map(function(r){
+    var izinDetayStr = dayCr.items.map(function(it){
+      var r    = it.rec, over = it.raw - it.ms;
       var lbl  = r.type || 'İzin';
       var saat = (r.start && r.end) ? ' (' + r.start + '–' + r.end + ')' : '';
+      var ust  = over >= 60000 ? ' [' + lvDur(over / 60000) + ' mesai içinde, bir kez sayıldı]' : '';
       var not_ = r.note ? ' - ' + r.note : '';
-      return lbl + saat + not_;
+      return lbl + saat + ust + not_;
     }).join(' | ');
+
+    var hm = function (ts) { return toHM(ts - new Date(ts).setHours(0, 0, 0, 0)); };
+    var dayNotes = [], warnNotes = [];
+    if (D.shifts.length > 1) dayNotes.push(D.shifts.length + ' giriş: ' + D.shifts.map(function (x) { return hm(x.s) + '–' + (x.live ? 'sürüyor' : hm(x.e)); }).join(', '));
+    if (D.overnight) dayNotes.push('Gece vardiyası, ertesi gün ' + hm(D.lastOut) + ' çıkış');
+    if (D.cutMs >= 60000) dayNotes.push('Kullanılmayan mola ' + toHM(D.cutMs) + ' nete eklenmedi');
+    if (D.noExit) warnNotes.push('Çıkış kaydı eksik, süresi sayılmadı');
+    if (D.long) warnNotes.push('Çıkış unutulmuş olabilir, ' + lvDur(D.longMs / 60000) + ' sayılmadı');
 
     if (hasWork) {
       // Toplamlara çalışılan süre + o güne ait izin süresi eklenir
       totalWorkMs  += workMs;
       totalBreakMs += breakMs;
       totalGorevMs += gorevMs;
+      totalCutMs   += D.cutMs;
       activeDays++;
 
       // Renk: net süre (izin dahil) vs günün hedef çalışma süresi
@@ -7108,12 +7767,7 @@ function generateRangeReport() {
           + 'border-radius:20px;padding:3px 9px;font-size:.73rem;color:#6DA4E0;font-variant-numeric:tabular-nums;white-space:nowrap;">'
           + '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16V184h96v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM69.2,48H186.8l24.89,56H44.31ZM64,200H40V184H64Zm128,0V184h24v16Zm24-32H40V120H216ZM56,144a8,8,0,0,1,8-8H80a8,8,0,0,1,0,16H64A8,8,0,0,1,56,144Zm112,0a8,8,0,0,1,8-8h16a8,8,0,0,1,0,16H176A8,8,0,0,1,168,144Z"/></svg> ' + toHM(gorevMs) + '</span>'
         : '';
-      var izinChip = dayIzinMs > 0
-        ? '<span style="display:inline-flex;align-items:center;gap:4px;'
-          + 'background:rgba(91,188,255,.12);border:1px solid rgba(91,188,255,.3);'
-          + 'border-radius:20px;padding:3px 9px;font-size:.73rem;color:#5bbcff;font-variant-numeric:tabular-nums;white-space:nowrap;">'
-          + '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M240,126.63A112.44,112.44,0,0,0,51.75,53.75a111.56,111.56,0,0,0-35.7,72.88A16,16,0,0,0,32,144h88v56a32,32,0,0,0,64,0,8,8,0,0,0-16,0,16,16,0,0,1-32,0V144h88a16,16,0,0,0,16-17.37ZM32,128l0,0a96.15,96.15,0,0,1,76.2-85.89C96.48,58,81.85,86.11,80.17,128Zm64.15,0c1.39-30.77,10.53-52.81,18.3-66.24A106.44,106.44,0,0,1,128,43.16a106.31,106.31,0,0,1,13.52,18.6C154.8,84.7,159,109.28,159.82,128Zm79.65,0c-1.68-41.89-16.31-70-28-85.94A96.07,96.07,0,0,1,224,128Z"/></svg> ' + toHM(dayIzinMs) + '</span>'
-        : '';
+      var izinChip = (dayLvMs > 0 ? _rrChip(false, 'İzin ' + toHM(dayLvMs)) : '') + (dayGvMs > 0 ? _rrChip(true, 'Görevlendirme ' + toHM(dayGvMs)) : '');
 
       listHtml += '<div style="'
         + 'background:var(--panel);border:1px solid var(--border);border-radius:10px;'
@@ -7133,53 +7787,39 @@ function generateRangeReport() {
             + 'background:rgba(100,185,100,.1);border:1px solid rgba(100,185,100,.3);'
             + 'border-radius:20px;padding:3px 9px;font-size:.73rem;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap;">'
             + '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,120,64Zm32,0a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,152,64Zm96,56v8a40,40,0,0,1-37.51,39.91,96.59,96.59,0,0,1-27,40.09H208a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H56.54A96.3,96.3,0,0,1,24,136V88a8,8,0,0,1,8-8H208A40,40,0,0,1,248,120ZM200,96H40v40a80.27,80.27,0,0,0,45.12,72h69.76A80.27,80.27,0,0,0,200,136Zm32,24a24,24,0,0,0-16-22.62V136a95.78,95.78,0,0,1-1.2,15A24,24,0,0,0,232,128Z"/></svg> ' + toHM(breakMs) + '</span>'
+        +   (D.cutMs >= 60000 ? '<span class="rr-chip rr-ct"><span>Kullanılmayan mola −' + toHM(D.cutMs) + '</span></span>' : '')
         +   gorevChip
         +   izinChip
+        +   (D.overnight ? '<span class="rr-chip rr-nt">' + lvIcon('moon') + '<span>Ertesi gün ' + hm(D.lastOut) + '</span></span>' : '')
+        +   warnNotes.map(function (t) { return '<span class="rr-chip rr-wr rr-wrap"><span>' + lvEsc(t) + '</span></span>'; }).join('')
         +   liveChip
         + '</div>'
         + '</div>';
 
       // Bu günde izin de varsa altına göster (bilgi amaçlı, tür ve not)
       if (hasIzin) {
-        for (var iz = 0; iz < dayIzinRecs.length; iz++) {
-          var izRec = dayIzinRecs[iz];
-          var izinLabel = izRec.type || 'İzin';
-          var izinNote  = izRec.note ? ' · ' + izRec.note : '';
-          var izinSaat  = (izRec.start && izRec.end) ? ' (' + izRec.start + '–' + izRec.end + ')' : '';
-          listHtml += '<div style="'
-            + 'background:rgba(91,188,255,.06);border:1px solid rgba(91,188,255,.22);border-radius:8px;'
-            + 'padding:7px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
-            + '<span style="font-size:.82rem;color:#5bbcff;display:inline-flex;"><svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M240,126.63A112.44,112.44,0,0,0,51.75,53.75a111.56,111.56,0,0,0-35.7,72.88A16,16,0,0,0,32,144h88v56a32,32,0,0,0,64,0,8,8,0,0,0-16,0,16,16,0,0,1-32,0V144h88a16,16,0,0,0,16-17.37ZM32,128l0,0a96.15,96.15,0,0,1,76.2-85.89C96.48,58,81.85,86.11,80.17,128Zm64.15,0c1.39-30.77,10.53-52.81,18.3-66.24A106.44,106.44,0,0,1,128,43.16a106.31,106.31,0,0,1,13.52,18.6C154.8,84.7,159,109.28,159.82,128Zm79.65,0c-1.68-41.89-16.31-70-28-85.94A96.07,96.07,0,0,1,224,128Z"/></svg></span>'
-            + '<span style="font-size:.78rem;color:#5bbcff;font-weight:600;">' + lvEsc(izinLabel) + izinSaat + '</span>'
-            + '<span style="font-size:.72rem;color:var(--muted);margin-left:auto;white-space:nowrap;">' + lvEsc(izinNote) + '</span>'
-            + '</div>';
-        }
+        dayCr.items.forEach(function (it) {
+          var izRec = it.rec, info = [];
+          if (it.raw - it.ms >= 60000) info.push(lvDur((it.raw - it.ms) / 60000) + ' mesaiyle çakışıyor, bir kez sayıldı');
+          if (it.full && it.gorev && dayGvMs > 0) info.push('çalışılan süreyi hedefe tamamladı');
+          if (izRec.note) info.push(izRec.note);
+          listHtml += '<div class="rr-lv ' + (it.gorev ? 'rr-gv' : 'rr-iz') + '">' + lvIcon(it.gorev ? 'handshake' : 'umbrella')
+            + '<b>' + lvEsc(izRec.type || 'İzin') + (it.full ? ' (tam gün)' : ' (' + lvEsc(izRec.start) + '–' + lvEsc(izRec.end) + ')') + '</b>'
+            + (info.length ? '<span>' + lvEsc(info.join(' · ')) + '</span>' : '') + '</div>';
+        });
       }
 
     } else if (hasIzin) {
-      // Sadece izin olan günler
-      izinDays++;
-      var izinChipsHtml = '';
-      for (var iz2 = 0; iz2 < dayIzinRecs.length; iz2++) {
-        var izRec2 = dayIzinRecs[iz2];
-        var izinLabel2 = izRec2.type || 'İzin';
-        var izinSaat2  = (izRec2.start && izRec2.end) ? ' (' + izRec2.start + '–' + izRec2.end + ')' : '';
-        var izinNote2  = izRec2.note ? ' · "' + izRec2.note + '"' : '';
-        izinChipsHtml += '<span style="'
-          + 'display:inline-flex;align-items:center;gap:4px;'
-          + 'background:rgba(91,188,255,.12);border:1px solid rgba(91,188,255,.3);'
-          + 'border-radius:20px;padding:3px 9px;font-size:.73rem;color:#5bbcff;white-space:nowrap;">'
-          + '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M240,126.63A112.44,112.44,0,0,0,51.75,53.75a111.56,111.56,0,0,0-35.7,72.88A16,16,0,0,0,32,144h88v56a32,32,0,0,0,64,0,8,8,0,0,0-16,0,16,16,0,0,1-32,0V144h88a16,16,0,0,0,16-17.37ZM32,128l0,0a96.15,96.15,0,0,1,76.2-85.89C96.48,58,81.85,86.11,80.17,128Zm64.15,0c1.39-30.77,10.53-52.81,18.3-66.24A106.44,106.44,0,0,1,128,43.16a106.31,106.31,0,0,1,13.52,18.6C154.8,84.7,159,109.28,159.82,128Zm79.65,0c-1.68-41.89-16.31-70-28-85.94A96.07,96.07,0,0,1,224,128Z"/></svg> ' + lvEsc(izinLabel2) + izinSaat2 + lvEsc(izinNote2)
-          + '</span>';
-      }
-      listHtml += '<div style="'
-        + 'background:rgba(91,188,255,.05);border:1px solid rgba(91,188,255,.2);border-radius:10px;'
-        + 'padding:10px 12px;display:flex;flex-direction:column;gap:6px;">'
-        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">'
-        +   '<span style="font-size:.87rem;font-weight:700;color:#5bbcff;">' + dayLabel + '</span>'
-        +   '<span style="font-family:monospace;font-size:.87rem;font-weight:700;color:#5bbcff;white-space:nowrap;">İzin ' + toHM(dayIzinMs) + '</span>'
-        + '</div>'
-        + '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + izinChipsHtml + '</div>'
+      // Sadece izin / görevlendirme olan günler
+      var onlyGv = dayIzinRecs.every(izinIsGorev);
+      if (onlyGv) gvDays++; else izinDays++;
+      var izinChipsHtml = dayIzinRecs.map(function (z) {
+        return _rrChip(izinIsGorev(z), (z.type || 'İzin') + ((z.start && z.end) ? ' (' + z.start + '–' + z.end + ')' : '') + (z.note ? ' · "' + z.note + '"' : ''), true);
+      }).join('');
+      listHtml += '<div class="rr-only ' + (onlyGv ? 'rr-gv' : 'rr-iz') + '">'
+        + '<div class="rr-only-h"><span>' + dayLabel + '</span>'
+        +   '<b>' + (onlyGv ? 'Görevlendirme ' : (hasGv ? 'İzin + Görevl. ' : 'İzin ')) + (dayIzinMs > 0 || !dayCr.full ? toHM(dayIzinMs) : 'tam gün') + '</b></div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:5px;min-width:0;">' + izinChipsHtml + '</div>'
         + '</div>';
     }
 
@@ -7191,12 +7831,16 @@ function generateRangeReport() {
       hasWork ? toHM(workMs)  : '',
       hasWork ? toHM(breakMs) : '',
       gorevMs > 0 ? toHM(gorevMs) : '',
-      dayIzinMs > 0 ? toHM(dayIzinMs) : '',
-      izinDetayStr
+      dayLvMs > 0 ? toHM(dayLvMs) : '',
+      dayGvMs > 0 ? toHM(dayGvMs) : '',
+      [izinDetayStr].concat(dayNotes, warnNotes).filter(Boolean).join(' | ')
     ]);
+    rangeDays.push({ ds: dateStr, dow: dObj.getDay(), firstIn: D.firstIn, lastOut: D.live ? null : D.lastOut, overnight: D.overnight, live: D.live,
+      hasWork: hasWork, workMs: workMs, breakMs: breakMs, gorevMs: gorevMs, izinMs: dayLvMs, gvMs: dayGvMs, netMs: dayNetMs,
+      detail: [izinDetayStr].concat(dayNotes, warnNotes).filter(Boolean).join(' · ') });
   }
 
-  if (activeDays === 0 && izinDays === 0) {
+  if (activeDays === 0 && izinDays === 0 && gvDays === 0) {
     listHtml = '<div style="text-align:center; color:var(--muted); font-size:.88rem; padding:1rem 0;">'
       + '<svg class="icon" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,16V152h-28.7A15.86,15.86,0,0,0,168,156.69L148.69,176H107.31L88,156.69A15.86,15.86,0,0,0,76.69,152H48V48Zm0,160H48V168H76.69L96,187.31A15.86,15.86,0,0,0,107.31,192h41.38A15.86,15.86,0,0,0,160,187.31L179.31,168H208v40Z"/></svg> Bu tarih aralığında kayıt bulunamadı.</div>';
   }
@@ -7204,21 +7848,25 @@ function generateRangeReport() {
   document.getElementById('range-daily-list').innerHTML = listHtml;
   document.getElementById('range-total-work').textContent  = toHM(totalWorkMs);
   document.getElementById('range-total-break').textContent = toHM(totalBreakMs);
-  document.getElementById('range-total-net').textContent   = toHM(Math.max(0, totalWorkMs - totalBreakMs) + totalIzinMs);
+  document.getElementById('range-total-net').textContent   = toHM(Math.max(0, totalWorkMs - totalBreakMs - totalCutMs) + totalIzinMs);
+  var cutNote = document.getElementById('range-cut-note');
+  cutNote.hidden = totalCutMs < 60000;
+  cutNote.textContent = 'Kullanılmayan mola ' + toHM(totalCutMs) + ', net süreye eklenmedi';
   document.getElementById('range-total-gorev').textContent = toHM(totalGorevMs);
 
-  var izinSection = document.getElementById('range-izin-section');
-  if (totalIzinMs > 0) {
-    document.getElementById('range-total-izin').textContent = toHM(totalIzinMs);
-    izinSection.style.display = 'block';
-  } else {
-    izinSection.style.display = 'none';
-  }
+  var totalLvMs = totalIzinMs - totalGvMs;
+  document.getElementById('range-izin-section').style.display = totalIzinMs > 0 ? 'flex' : 'none';
+  document.getElementById('range-izin-card').hidden = !(totalLvMs > 0);
+  document.getElementById('range-gv-card').hidden   = !(totalGvMs > 0);
+  document.getElementById('range-total-izin').textContent = toHM(totalLvMs);
+  document.getElementById('range-total-gv').textContent   = toHM(totalGvMs);
+  document.getElementById('range-net-label').textContent  = totalGvMs > 0
+    ? (totalLvMs > 0 ? 'Net (İzin + Görevl.)' : 'Net (Görevl. Dahil)') : 'Net (İzin Dahil)';
 
   // Hedef mesai ve fark hesabı
   var targetSection = document.getElementById('range-target-section');
   if (totalTargetMs > 0) {
-    var totalNetMs = Math.max(0, totalWorkMs - totalBreakMs) + totalIzinMs;
+    var totalNetMs = Math.max(0, totalWorkMs - totalBreakMs - totalCutMs) + totalIzinMs;
     var diffMs     = totalNetMs - totalTargetMs;
     var diffAbs    = Math.abs(diffMs);
     var isAhead    = diffMs >= 0;
@@ -7259,6 +7907,7 @@ function generateRangeReport() {
   var countParts = [];
   if (activeDays > 0) countParts.push(activeDays + ' çalışma günü');
   if (izinDays   > 0) countParts.push(izinDays   + ' izin günü');
+  if (gvDays     > 0) countParts.push(gvDays     + ' görevlendirme günü');
   document.getElementById('range-day-count').textContent =
     countParts.length > 0 ? countParts.join(' · ') + ' · ' + days.length + ' gün aralık' : '';
 
@@ -7271,16 +7920,23 @@ function generateRangeReport() {
     dayCount: days.length,
     activeDays: activeDays,
     izinDays: izinDays,
+    gvDays:   gvDays,
     dayRows:  rangeDayRows,
+    days:     rangeDays,
+    netLabel: document.getElementById('range-net-label').textContent,
     totalWorkMs:  totalWorkMs,
     totalBreakMs: totalBreakMs,
     totalGorevMs: totalGorevMs,
-    totalIzinMs:  totalIzinMs,
+    totalIzinMs:  totalLvMs,
+    totalGvMs:    totalGvMs,
     totalTargetMs: totalTargetMs,
-    totalNetMs: Math.max(0, totalWorkMs - totalBreakMs) + totalIzinMs
+    totalCutMs:  totalCutMs,
+    totalNetMs: Math.max(0, totalWorkMs - totalBreakMs - totalCutMs) + totalIzinMs
   };
   var exportBtn = document.getElementById('range-export-btn');
-  if (exportBtn) exportBtn.style.display = 'block';
+  if (exportBtn) exportBtn.style.display = 'inline-flex';
+  var pdfBtn = document.getElementById('range-pdf-btn');
+  if (pdfBtn) pdfBtn.style.display = 'inline-flex';
 }
 
 // ── TARİH ARALIĞI RAPORUNU EXCEL'E AKTAR (kurumsal format, ExcelJS) ──
@@ -7298,11 +7954,11 @@ async function exportRangeReportExcel() {
   wb.created = new Date();
 
   var ws = wb.addWorksheet('Aralık Raporu');
-  ws.columns = [14,9,15,14,12,12,12,42].map(function(w){ return { width: w }; });
+  ws.columns = [14,9,15,14,12,12,12,15,42].map(function(w){ return { width: w }; });
 
   // ── Başlık ──
   var r1 = ws.addRow(['LÜFER MESAİ TAKİP — TARİH ARALIĞI RAPORU']);
-  ws.mergeCells(r1.number, 1, r1.number, 8);
+  ws.mergeCells(r1.number, 1, r1.number, 9);
   r1.getCell(1).font      = { bold: true, size: 15, color: { argb: XLS_CLR_HEADER_TEXT }, name: XLS_FONT_NAME };
   r1.getCell(1).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: XLS_CLR_HEADER } };
   r1.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
@@ -7311,9 +7967,9 @@ async function exportRangeReportExcel() {
   var now = new Date();
   var olusturmaTarihi = pad(now.getDate()) + '.' + pad(now.getMonth()+1) + '.' + now.getFullYear()
     + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
-  var r2 = ws.addRow(['Rapor Aralığı: ' + data.startVal + '  –  ' + data.endVal, '', '', '', '', '', '', 'Oluşturma: ' + olusturmaTarihi]);
+  var r2 = ws.addRow(['Rapor Aralığı: ' + data.startVal + '  –  ' + data.endVal, '', '', '', '', 'Oluşturma: ' + olusturmaTarihi]);
   ws.mergeCells(r2.number, 1, r2.number, 5);
-  ws.mergeCells(r2.number, 6, r2.number, 8);
+  ws.mergeCells(r2.number, 6, r2.number, 9);
   r2.getCell(1).font      = { name: XLS_FONT_NAME, size: 10, color: { argb: XLS_CLR_MUTED } };
   r2.getCell(6).font      = { name: XLS_FONT_NAME, size: 10, color: { argb: XLS_CLR_MUTED } };
   r2.getCell(6).alignment = { horizontal: 'right' };
@@ -7323,7 +7979,7 @@ async function exportRangeReportExcel() {
 
   // ── Genel toplamlar ──
   var r4 = ws.addRow(['GENEL TOPLAMLAR']);
-  ws.mergeCells(r4.number, 1, r4.number, 8);
+  ws.mergeCells(r4.number, 1, r4.number, 9);
   r4.getCell(1).font      = { bold: true, size: 11, color: { argb: XLS_CLR_HEADER_TEXT }, name: XLS_FONT_NAME };
   r4.getCell(1).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: XLS_CLR_ACCENT } };
   r4.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
@@ -7331,22 +7987,24 @@ async function exportRangeReportExcel() {
 
   var metrics = [
     ['Brüt Çalışma',     xlsFmtDkStr(data.totalWorkMs / 60000)],
-    ['Toplam Mola',      xlsFmtDkStr(data.totalBreakMs / 60000)],
-    ['Net (İzin Dahil)', xlsFmtDkStr(data.totalNetMs / 60000)],
+    ['Toplam Mola',      xlsFmtDkStr(data.totalBreakMs / 60000)]
+  ].concat(data.totalCutMs >= 60000 ? [['Kullanılmayan Mola (nete eklenmedi)', xlsFmtDkStr(data.totalCutMs / 60000)]] : [], [
+    [data.totalGvMs > 0 ? 'Net (İzin ve Görevlendirme Dahil)' : 'Net (İzin Dahil)', xlsFmtDkStr(data.totalNetMs / 60000)],
     ['Görev Süresi',     xlsFmtDkStr(data.totalGorevMs / 60000)],
-    ['İzin Süresi',      xlsFmtDkStr(data.totalIzinMs / 60000)]
-  ];
+    ['İzin Süresi',      xlsFmtDkStr(data.totalIzinMs / 60000)],
+    ['Görevlendirme Süresi', xlsFmtDkStr(data.totalGvMs / 60000)]
+  ]);
   if (data.totalTargetMs > 0) {
     var diffMinVal = Math.round((data.totalNetMs - data.totalTargetMs) / 60000);
     metrics.push(['Hedef Mesai', xlsFmtDkStr(data.totalTargetMs / 60000)]);
     metrics.push(['Fark', (diffMinVal >= 0 ? '+' : '-') + xlsFmtDkStr(Math.abs(diffMinVal))]);
   }
-  metrics.push(['Gün Sayısı', data.activeDays + ' çalışma günü · ' + data.izinDays + ' izin günü · ' + data.dayCount + ' gün aralık']);
+  metrics.push(['Gün Sayısı', data.activeDays + ' çalışma günü · ' + data.izinDays + ' izin günü · ' + (data.gvDays ? data.gvDays + ' görevlendirme günü · ' : '') + data.dayCount + ' gün aralık']);
 
   for (var mi = 0; mi < metrics.length; mi++) {
     var mRow = ws.addRow([metrics[mi][0], '', '', '', '', metrics[mi][1]]);
     ws.mergeCells(mRow.number, 1, mRow.number, 5);
-    ws.mergeCells(mRow.number, 6, mRow.number, 8);
+    ws.mergeCells(mRow.number, 6, mRow.number, 9);
     var fillM = (mi % 2 === 0) ? XLS_CLR_ROW_EVEN : XLS_CLR_ROW_ODD;
     mRow.getCell(1).font      = { name: XLS_FONT_NAME, size: 10, color: { argb: XLS_CLR_TEXT } };
     mRow.getCell(1).fill      = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillM } };
@@ -7361,7 +8019,7 @@ async function exportRangeReportExcel() {
   ws.addRow([]).height = 10;
 
   // ── Günlük detay tablosu ──
-  var detailHeaders = ['Tarih', 'Gün', 'Net (İzin Dahil)', 'Brüt Çalışma', 'Mola', 'Görev', 'İzin Süresi', 'İzin / Not Detayı'];
+  var detailHeaders = ['Tarih', 'Gün', 'Net (İzin Dahil)', 'Brüt Çalışma', 'Mola', 'Görev', 'İzin Süresi', 'Görevlendirme', 'İzin / Not Detayı'];
   var headerRow = ws.addRow(detailHeaders);
   xlsStyleHeaderRow(headerRow, detailHeaders.length);
   var headerRowNum = headerRow.number;
@@ -7377,6 +8035,7 @@ async function exportRangeReportExcel() {
     xlsFmtDkStr(data.totalBreakMs / 60000),
     xlsFmtDkStr(data.totalGorevMs / 60000),
     xlsFmtDkStr(data.totalIzinMs / 60000),
+    xlsFmtDkStr(data.totalGvMs / 60000),
     ''
   ]);
   xlsStyleTotalRow(totalRow, detailHeaders.length);
@@ -7386,6 +8045,181 @@ async function exportRangeReportExcel() {
 
   await xlsDownload(wb, 'Lufer_Aralik_Raporu_' + data.startVal + '_' + data.endVal + '.xlsx');
   showToast('✓ İndirildi');
+}
+
+// ── TARİH ARALIĞI RAPORUNU PDF OLARAK İNDİR (V37) ──
+// Sayfalar tuvale çizilip tek PDF dosyasına konur: kütüphane, internet ve yazdırma penceresi gerekmez;
+// Türkçe harfler her telefonda aynı görünür.
+var PDF_W = 794, PDF_H = 1123; // A4, 96 dpi
+function rrPdfDraw(data) {
+  var S = 2.5, M = 40, FF = 'Inter, "Segoe UI", Roboto, system-ui, sans-serif', pages = [], c, ctx, y;
+  var NAVY = '#1F3864', BLUE = '#2E5C8A', TXT = '#1F2937', MUT = '#5B6472', LINE = '#D3DCE8';
+  function font(w, px) { ctx.font = w + ' ' + px + 'px ' + FF; }
+  function text(t, x, yy, col, al) { ctx.fillStyle = col || TXT; ctx.textAlign = al || 'left'; ctx.fillText(t, x, yy); }
+  function box(x, yy, w, h, col) { ctx.fillStyle = col; ctx.fillRect(x, yy, w, h); }
+  function hm(ts) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function wrap(t, w) {
+    var out = [], line = '';
+    String(t || '').split(/\s+/).filter(Boolean).forEach(function (k) {
+      while (ctx.measureText(k).width > w) { // sığmayan tek kelime bölünür
+        var n = k.length; while (n > 1 && ctx.measureText(k.slice(0, n)).width > w) n--;
+        if (line) { out.push(line); line = ''; }
+        out.push(k.slice(0, n)); k = k.slice(n);
+      }
+      if (!k) return;
+      var next = line ? line + ' ' + k : k;
+      if (ctx.measureText(next).width > w) { out.push(line); line = k; } else line = next;
+    });
+    if (line) out.push(line);
+    return out;
+  }
+  var d0 = lvParseDate(data.startVal), d1 = lvParseDate(data.endVal);
+  var rangeTxt = data.startVal === data.endVal ? lvLongDate(d0) : lvLongDate(d0) + ' – ' + lvLongDate(d1);
+  var COLS = [['Tarih', 74, 'left'], ['Giriş', 42, 'center'], ['Çıkış', 50, 'center'], ['Brüt', 46, 'right'], ['Mola', 46, 'right'], ['Görev', 46, 'right'],
+              ['İzin', 46, 'right'], ['Görevl.', 52, 'right'], ['Net', 50, 'right'], ['Açıklama', 262, 'left']];
+  function page() {
+    c = document.createElement('canvas'); c.width = Math.round(PDF_W * S); c.height = Math.round(PDF_H * S);
+    ctx = c.getContext('2d'); ctx.scale(S, S); ctx.textBaseline = 'alphabetic';
+    box(0, 0, PDF_W, PDF_H, '#FFFFFF');
+    if (!pages.length) {
+      box(0, 0, PDF_W, 86, NAVY);
+      font(700, 11); text('LÜFER MESAİ TAKİP', M, 34, '#F5C26B');
+      font(700, 21); text('Tarih Aralığı Raporu', M, 60, '#FFFFFF');
+      font(600, 13); text(rangeTxt, PDF_W - M, 40, '#FFFFFF', 'right');
+      var n = new Date(); font(400, 10.5);
+      text('Oluşturma: ' + pad(n.getDate()) + '.' + pad(n.getMonth() + 1) + '.' + n.getFullYear() + ' ' + hm(n.getTime()), PDF_W - M, 60, '#C9D6E8', 'right');
+      y = 106;
+    } else {
+      font(600, 10.5); text('Tarih Aralığı Raporu · ' + rangeTxt, M, 38, MUT);
+      y = 50;
+    }
+    pages.push(c);
+  }
+  function thead() {
+    box(M, y, PDF_W - 2 * M, 24, NAVY); font(600, 10);
+    var x = M;
+    COLS.forEach(function (k) { cell(k[0], x, k[1], k[2], y + 16, '#FFFFFF'); x += k[1]; });
+    y += 24;
+  }
+  function cell(t, x, w, al, yy, col) { text(t, al === 'right' ? x + w - 6 : (al === 'center' ? x + w / 2 : x + 6), yy, col, al); }
+  page();
+  // Özet kutuları
+  var diff = data.totalTargetMs > 0 ? Math.round((data.totalNetMs - data.totalTargetMs) / 60000) : null;
+  var tiles = [[data.netLabel || 'Net', toHM(data.totalNetMs), BLUE]];
+  if (diff !== null) {
+    tiles.push(['Hedef', toHM(data.totalTargetMs), TXT]);
+    tiles.push([diff > 0 ? 'Fazla mesai' : (diff < 0 ? 'Eksik mesai' : 'Hedefe tam'), (diff > 0 ? '+' : (diff < 0 ? '−' : '')) + toHM(Math.abs(diff) * 60000), diff < 0 ? '#B3261E' : '#1B7A46']);
+  }
+  tiles.push(['Brüt çalışma', toHM(data.totalWorkMs), TXT], ['Mola', toHM(data.totalBreakMs), TXT]);
+  if (data.totalCutMs >= 60000) tiles.push(['Kullanılmayan mola', '−' + toHM(data.totalCutMs), TXT]);
+  if (data.totalGorevMs > 0) tiles.push(['Görev', toHM(data.totalGorevMs), TXT]);
+  if (data.totalIzinMs > 0) tiles.push(['İzin', toHM(data.totalIzinMs), '#0A66A3']);
+  if (data.totalGvMs > 0) tiles.push(['Görevlendirme', toHM(data.totalGvMs), '#7A5200']);
+  var per = tiles.length <= 5 ? tiles.length : 4, gap = 8, tw = (PDF_W - 2 * M - gap * (per - 1)) / per;
+  tiles.forEach(function (t, i) {
+    var x = M + (i % per) * (tw + gap), yy = y + Math.floor(i / per) * 56;
+    box(x, yy, tw, 48, '#EEF2F8'); box(x, yy, 3, 48, t[2]);
+    font(500, 10); text(t[0], x + 12, yy + 18, MUT);
+    font(700, 17); text(t[1], x + 12, yy + 38, t[2]);
+  });
+  y += Math.ceil(tiles.length / per) * 56 + 14;
+  var cnt = [];
+  if (data.activeDays) cnt.push(data.activeDays + ' çalışma günü');
+  if (data.izinDays) cnt.push(data.izinDays + ' izin günü');
+  if (data.gvDays) cnt.push(data.gvDays + ' görevlendirme günü');
+  cnt.push(data.dayCount + ' günlük aralık');
+  font(500, 10.5); text(cnt.join(' · '), M, y, MUT); y += 12;
+  thead();
+  var bottom = PDF_H - 62;
+  function row(vals, o) {
+    font(400, 9.5); var lines = wrap(vals[9], COLS[9][1] - 12), h = Math.max(22, lines.length * 12.5 + 10);
+    if (y + h > bottom) { page(); thead(); }
+    if (o.fill) box(M, y, PDF_W - 2 * M, h, o.fill);
+    box(M, y + h - 0.6, PDF_W - 2 * M, 0.6, LINE);
+    var x = M;
+    COLS.forEach(function (k, i) {
+      if (i === 9) { font(400, 9.5); lines.forEach(function (l, j) { text(l, x + 6, y + 15 + j * 12.5, MUT); }); }
+      else { font(o.bold || i === 8 || i === 0 ? 600 : 400, 10); cell(vals[i], x, k[1], k[2], y + 15, i === 6 ? '#0A66A3' : (i === 7 ? '#7A5200' : TXT)); }
+      x += k[1];
+    });
+    y += h;
+  }
+  var z = function (ms) { return ms > 0 ? toHM(ms) : ''; };
+  data.days.forEach(function (D, i) {
+    var d = lvParseDate(D.ds);
+    row([pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + DAY_SHORT[D.dow], D.firstIn ? hm(D.firstIn) : '',
+         D.live ? 'sürüyor' : (D.lastOut ? hm(D.lastOut) + (D.overnight ? ' +1' : '') : (D.hasWork ? 'eksik' : '')),
+         D.hasWork ? toHM(D.workMs) : '', D.hasWork ? toHM(D.breakMs) : '', z(D.gorevMs), z(D.izinMs), z(D.gvMs), toHM(D.netMs), D.detail],
+        { fill: D.dow === 0 || D.dow === 6 ? '#F6F1E4' : (i % 2 ? '#F7F9FC' : null) });
+  });
+  row(['TOPLAM', '', '', toHM(data.totalWorkMs), toHM(data.totalBreakMs), z(data.totalGorevMs), z(data.totalIzinMs), z(data.totalGvMs), toHM(data.totalNetMs), ''], { fill: '#DCE6F2', bold: true });
+  // Alt bilgi
+  pages.forEach(function (p, i) {
+    ctx = p.getContext('2d');
+    box(M, PDF_H - 46, PDF_W - 2 * M, 0.6, LINE); font(400, 9);
+    text('Net = brüt − mola ' + (data.totalCutMs >= 60000 ? '− kullanılmayan mola ' : '') + '+ izin ve görevlendirme. Gece vardiyası giriş gününe yazılır. +1: ertesi gün.', M, PDF_H - 30, MUT);
+    text('Sayfa ' + (i + 1) + ' / ' + pages.length, PDF_W - M, PDF_H - 30, MUT, 'right');
+  });
+  return pages;
+}
+// JPEG sayfalardan PDF dosyası
+function rrPdfBuild(imgs, title) {
+  var parts = [], len = 0, off = [];
+  function put(x) {
+    if (typeof x === 'string') { var u = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) u[i] = x.charCodeAt(i) & 255; x = u; }
+    parts.push(x); len += x.length;
+  }
+  function obj(n, body, stream) {
+    off[n] = len; put(n + ' 0 obj\n' + body + '\n');
+    if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
+    put('endobj\n');
+  }
+  var hex = 'FEFF'; for (var i = 0; i < title.length; i++) hex += ('000' + title.charCodeAt(i).toString(16)).slice(-4);
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R /Lang (tr-TR) >>');
+  obj(2, '<< /Type /Pages /Count ' + imgs.length + ' /Kids [' + imgs.map(function (x, k) { return (4 + k * 3) + ' 0 R'; }).join(' ') + '] >>');
+  obj(3, '<< /Title <' + hex + '> /Producer (Lufer Mesai Takip) >>');
+  imgs.forEach(function (im, k) {
+    var n = 4 + k * 3, cs = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    obj(n, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + (n + 2) + ' 0 R >> >> /Contents ' + (n + 1) + ' 0 R >>');
+    obj(n + 1, '<< /Length ' + cs.length + ' >>', cs);
+    obj(n + 2, '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>', im.bytes);
+  });
+  var xref = len, total = 4 + imgs.length * 3;
+  put('xref\n0 ' + total + '\n0000000000 65535 f \n');
+  for (var q = 1; q < total; q++) put(('000000000' + off[q]).slice(-10) + ' 00000 n \n');
+  put('trailer\n<< /Size ' + total + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function rrPdfBlob(data) {
+  try { if (document.fonts && document.fonts.load) await Promise.all(['400', '500', '600', '700'].map(function (w) { return document.fonts.load(w + ' 12px Inter', 'ğüşİ'); })); } catch (e) {}
+  var pages = rrPdfDraw(data), imgs = [];
+  for (var i = 0; i < pages.length; i++) {
+    var p = pages[i];
+    var blob = await new Promise(function (res) { p.toBlob(res, 'image/jpeg', 0.9); });
+    if (!blob) throw new Error('sayfa çizilemedi');
+    imgs.push({ w: p.width, h: p.height, bytes: new Uint8Array(await new Response(blob).arrayBuffer()) });
+    p.width = p.height = 0; // belleği hemen bırak
+  }
+  return rrPdfBuild(imgs, 'Tarih Aralığı Raporu ' + data.startVal + ' – ' + data.endVal);
+}
+var _rrPdfBusy = false;
+async function exportRangeReportPdf() {
+  var data = window._lastRangeReport;
+  if (!data || !data.days || !data.days.length) { showToast('⚠️ Bu aralıkta aktarılacak kayıt yok.'); return; }
+  if (_rrPdfBusy) return;
+  _rrPdfBusy = true;
+  showToast('⏳ PDF hazırlanıyor…');
+  try {
+    var url = URL.createObjectURL(await rrPdfBlob(data)), a = document.createElement('a');
+    a.href = url; a.download = 'Lufer_Aralik_Raporu_' + data.startVal + '_' + data.endVal + '.pdf';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+    showToast('✓ PDF indirildi');
+  } catch (e) {
+    console.error('PDF', e); showToast('⚠️ PDF oluşturulamadı, tekrar dene.');
+  }
+  _rrPdfBusy = false;
 }
 
 // ── BAŞARIMLAR ────────────────────────────────────────────────────
@@ -8187,6 +9021,13 @@ function autoBackupSkip() {
 
 // Sayfa açılınca 1 saniye sonra kontrol et (uygulama yüklendikten sonra)
 setTimeout(function() { checkAutoBackup(); }, 1000);
+// V36: telefonda arka planda açık kalan uygulama yeniden yüklenmez; öne gelince de (en çok saatte bir) kontrol et
+var _abLastCheck = Date.now();
+document.addEventListener('visibilitychange', function() {
+  if (document.hidden || Date.now() - _abLastCheck < 3600000) return;
+  _abLastCheck = Date.now();
+  setTimeout(function() { checkAutoBackup(); }, 1000);
+});
 
 // ── SIFIRLA ───────────────────────────────────────────────────────
 function openResetModal() {
@@ -8221,6 +9062,7 @@ function confirmReset() {
     'lufer_goals_collapsed',
     'lufer_agenda',
     'lufer_holiday_settings',
+    'lufer_unused_break',
     'lufer_gdrive',
   ];
   keys.forEach(function(k) {
@@ -8257,6 +9099,7 @@ function luferBackupObject() {
       lufer_forget_count:    localStorage.getItem('lufer_forget_count')    || 'null',
       lufer_first_launch_ts: localStorage.getItem('lufer_first_launch_ts') || 'null',
       lufer_holiday_settings: localStorage.getItem('lufer_holiday_settings') || 'null',
+      lufer_unused_break:    localStorage.getItem('lufer_unused_break')    || 'add',
       lufer_snake_best:      localStorage.getItem('lufer_snake_best')      || 'null',
       lufer_runner_best:     localStorage.getItem('lufer_runner_best')     || 'null',
       lufer_reflex_best:     localStorage.getItem('lufer_reflex_best')     || 'null',
@@ -8360,7 +9203,7 @@ function luferApplyBackupData(d) {
         localStorage.setItem('lufer_extra_plan', d.lufer_extra_plan);
       // v5 anahtarları (eski yedeklerde yoksa mevcut değer korunur)
       ['lufer_agenda', 'lufer_achievements', 'lufer_ach_seen_count', 'lufer_edit_count', 'lufer_forget_count',
-       'lufer_first_launch_ts', 'lufer_holiday_settings', 'lufer_snake_best', 'lufer_runner_best', 'lufer_reflex_best'
+       'lufer_first_launch_ts', 'lufer_holiday_settings', 'lufer_unused_break', 'lufer_snake_best', 'lufer_runner_best', 'lufer_reflex_best'
       ].forEach(function(k) {
         if (typeof d[k] === 'string' && d[k] !== 'null') localStorage.setItem(k, d[k]);
       });
@@ -8702,6 +9545,7 @@ function luferApplyBackupData(d) {
       <button class="btn btn-secondary" onclick="confirmCancel()" style="flex:1;">İptal</button>
       <button class="btn btn-danger" id="confirm-ok-btn" onclick="confirmOk()" style="flex:1;">Sil</button>
     </div>
+    <button class="btn btn-danger" id="confirm-alt-btn" onclick="confirmAlt()" hidden style="width:100%; margin-top:10px;"></button>
   </div>
 </div>
 
@@ -11750,7 +12594,8 @@ function _anzBuildDays() {
     if (!days[ds]) days[ds] = {
       date: ds, dow: _anzParse(ds).getDay(),
       netMs: 0, breakMs: 0, gorevMs: 0, grossMs: 0, breakCount: 0,
-      firstIn: null, lastOut: null, maxNoBreakMs: 0, live: false, flag: false
+      firstIn: null, lastOut: null, maxNoBreakMs: 0, live: false, flag: false, spans: [],
+      ins: [], brks: [], cutMs: 0, brkLeft: null
     };
     return days[ds];
   }
@@ -11759,8 +12604,9 @@ function _anzBuildDays() {
     var dur = ts - shift.open.start;
     if (dur > 0) {
       var D = day(shift.date);
-      if (shift.open.kind === 'mola') { D.breakMs += dur; D.breakCount++; }
-      else { D.netMs += dur; if (shift.open.kind === 'gorev') D.gorevMs += dur; }
+      D.ins.push([shift.open.start, ts]);
+      if (shift.open.kind === 'mola') { D.breakMs += dur; D.breakCount++; D.brks.push([shift.open.start, ts]); }
+      else { D.netMs += dur; D.spans.push([shift.open.start, ts]); if (shift.open.kind === 'gorev') D.gorevMs += dur; }
       D.grossMs += dur;
     }
     shift.open = null;
@@ -11837,6 +12683,16 @@ function _anzBuildDays() {
       day(shift.date).flag = true;
     }
   }
+  // V38: kullanılmayan mola (ortak kural: brkUnused)
+  if (typeof brkSkipOn === 'function' && brkSkipOn()) {
+    var iz = izinByDate();
+    Object.keys(days).forEach(function (k) {
+      var D = days[k];
+      if (D.flag) return;
+      var u = brkUnused(k, D.ins, D.brks, D.netMs, iz[k]);
+      D.cutMs = u.cut; D.netMs -= u.cut; D.brkLeft = D.live ? u.left : null;
+    });
+  }
   return { days: days, anomalies: anomalies };
 }
 
@@ -11880,11 +12736,11 @@ function _anzCircDiff(a, b) {
 
 function _anzSummarize(list) {
   var done = list.filter(function(D) { return !D.live; });
-  var s = { n: list.length, nDone: done.length, totalNet: 0, totalBreak: 0, totalGorev: 0, totalGross: 0,
+  var s = { n: list.length, nDone: done.length, totalNet: 0, totalBreak: 0, totalGorev: 0, totalGross: 0, totalCut: 0,
             totalBreakCount: 0, targetDays: 0, hitDays: 0, balanceMs: 0 };
   list.forEach(function(D) {
     s.totalNet += D.netMs; s.totalBreak += D.breakMs; s.totalGorev += D.gorevMs;
-    s.totalGross += D.grossMs; s.totalBreakCount += D.breakCount;
+    s.totalGross += D.grossMs; s.totalBreakCount += D.breakCount; s.totalCut += D.cutMs || 0;
   });
   s.avgNet   = done.length ? done.reduce(function(a, D) { return a + D.netMs; }, 0) / done.length : null;
   s.avgBreak = done.length ? done.reduce(function(a, D) { return a + D.breakMs; }, 0) / done.length : null;
@@ -11916,15 +12772,12 @@ function getAnalizData(period, offset) {
   var izinBy = {};
   izinAll.forEach(function(z) { if (z.date) (izinBy[z.date] = izinBy[z.date] || []).push(z); });
 
-  // Günün hedefi: gün hedefi − izin (tam gün izinde 0)
+  // Günün hedefi: gün hedefi − izin (tam gün izinde 0; kural: izinDayCredit)
   function targetFor(ds, dow) {
     var t = tg[dow];
     if (!t) return null;
-    var ms = (typeof holidayTargetMin === 'function' ? holidayTargetMin(ds, t.workMin) : t.workMin) * ANZ_MIN, zs = izinBy[ds] || [];
-    for (var k = 0; k < zs.length; k++) {
-      if (!zs[k].start || !zs[k].end) return 0;
-      ms -= _anzSpanMs(zs[k].start, zs[k].end);
-    }
+    var ms = (typeof holidayTargetMin === 'function' ? holidayTargetMin(ds, t.workMin) : t.workMin) * ANZ_MIN, zs = izinBy[ds] || [], D = built.days[ds];
+    if (zs.length) ms -= izinDayCredit(zs, D ? D.spans : [], ms, D ? D.netMs : 0).ms;
     return Math.max(0, ms);
   }
 
@@ -12288,7 +13141,7 @@ function buildStatsGrid(A) {
   var prevWord = A.period === 'week' ? 'önceki haftaya göre' : 'önceki aya göre';
 
   cards.push({ label: 'Toplam Net', value: _anzDur(s.totalNet),
-    sub: s.n + ' gün · brüt ' + _anzDur(s.totalGross) });
+    sub: s.n + ' gün · brüt ' + _anzDur(s.totalGross) + (s.totalCut >= ANZ_MIN ? ' · ' + _anzDur(s.totalCut) + ' mola eklenmedi' : '') });
 
   cards.push({ label: 'Günlük Ortalama', value: s.avgNet != null ? _anzDur(s.avgNet) : '—',
     sub: (p && p.avgNet != null && s.avgNet != null) ? _anzChip(s.avgNet - p.avgNet) + prevWord
@@ -12511,6 +13364,7 @@ function _anzDetailHtml(p, A) {
   ]);
   var notes = [];
   if (D.flag) notes.push('Kayıt sorunu nedeniyle bu gün istatistiklere katılmadı');
+  if (D.cutMs >= ANZ_MIN) notes.push('Kullanılmayan mola: ' + _anzDur(D.cutMs) + ' nete eklenmedi');
   if (D.gorevMs) notes.push('Görev: ' + _anzDur(D.gorevMs));
   if (D.maxNoBreakMs > 5 * ANZ_HOUR) notes.push('En uzun aralıksız çalışma: ' + _anzDur(D.maxNoBreakMs));
   if (p.izin) notes.push('Bu gün izin kaydı da var');
@@ -12876,11 +13730,11 @@ var ONB_SLIDES = [
     title: 'Rapor ve Ay Karnesi',
     desc: '<b>Tarih Aralığı Raporu</b>\'nda Gün, Hafta ve Ay düğmeleriyle dönemi tek dokunuşla seç; fazla ve eksik mesaini gör.',
     pts: [['certificate', '<b>Ay Karnesi</b> ayın özetini paylaşılabilir bir görsel olarak hazırlar.'],
-          ['microsoft-excel-logo', 'Tüm verilerini <b>Excel</b> dosyası olarak indirebilirsin.'],
+          ['microsoft-excel-logo', 'Raporu <b>PDF</b> ya da <b>Excel</b>, tüm verilerini tek <b>Excel</b> dosyası olarak indirirsin.'],
           ['chart-bar', 'Süren mesai de rapora anlık olarak dahil edilir.']] },
   { acc: 'green', mock: onbMockLeave, kicker: 'İzinler',
     title: 'İzin bakiyen hep güncel',
-    desc: 'İzinlerini gün ya da saat olarak, ekstra mesailerini ayrıca kaydet. Yıllık izin hakkın kıdemine göre önerilir.',
+    desc: 'İzinlerini saatlik, günlük ya da başlangıç ve bitiş tarihiyle gir; ekstra mesailerini ayrıca kaydet. Yıllık izin hakkın kıdemine göre önerilir.',
     pts: [['umbrella', '<b>Devirli sistem:</b> kullanmadığın izin sonraki yıla geçer, eksiye düşersen yeni hakkından düşülür.'],
           ['pencil-simple', 'Elindeki kalan izni girersen hesap oradan devam eder.'],
           ['check-circle', 'Raporlu, tedavi ve idari izinler yıllık izin hakkından <b>düşmez</b>.']] },
@@ -14607,7 +15461,7 @@ body.light-mode .onb-news-go { color: #fff; }
     // Görev: bugün kaç kez ve toplam ne kadar
     var gMeta = $('hz-gorev-meta'), gTxt = $('hz-gorev-txt');
     if (gMeta) {
-      var recs = state.workStart ? sessionRecords() : todayRecords();
+      var recs = todayDayRecords();
       var n = 0;
       for (var i = 0; i < recs.length; i++) if (recs[i] && recs[i].type === 'gorev-bas') n++;
       var gMs = past.pastGorevMs + (state.isOnGorev && state.gorevStart ? now - state.gorevStart : 0);
@@ -14897,9 +15751,10 @@ body.light-mode .onb-news-go { color: #fff; }
       if (hol) { if (hol.half) b = Math.round(b / 2); else { b = 0; x = 0; } }
       if (!b && !x) return null;
       var zs = izinBy[k] || [], off = 0;
-      for (var i = 0; i < zs.length; i++) {
-        if (!zs[i].start || !zs[i].end) return { b: 0, x: 0, t: 0, leave: 'full' };
-        off += _anzSpanMs(zs[i].start, zs[i].end);
+      if (zs.length) {
+        var D = days[k], c = izinDayCredit(zs, D ? D.spans : [], b + x, D ? D.netMs : 0);
+        if (c.full && c.ms >= b + x) return { b: 0, x: 0, t: 0, leave: 'full' };
+        off = c.ms;
       }
       // Saatlik izin önce normal mesaiden düşer, artanı ekstradan
       var b2 = Math.max(0, b - off), x2 = Math.max(0, x - Math.max(0, off - b));
@@ -14932,7 +15787,7 @@ body.light-mode .onb-news-go { color: #fff; }
     return {
       empty: false, anyExtra: anyExtra, clip: clip,
       day: { k: workK, date: wd, dow: dow, T: dayT(workK, dow), done: netOf(workK), flag: !!(D && D.flag),
-             live: !!liveD, breakMs: D ? D.breakMs : 0, brkT: brk[dow] * MIN, isToday: workK === todayK },
+             live: !!liveD, breakMs: (D ? D.breakMs : 0) + (liveD ? dayGapMs(shiftDays(state.records)[workK], izinBy[workK] || []) : 0), brkT: brk[dow] * MIN, brkLeft: D ? D.brkLeft : null, isToday: workK === todayK },
       week: period(wFrom, wTo), wFrom: wFrom, wTo: wTo,
       month: period(mFrom, mTo), mFrom: mFrom
     };
@@ -14986,7 +15841,7 @@ body.light-mode .onb-news-go { color: #fff; }
     } else {
       var rem = T.t - done, right = '';
       if (d.live && typeof state !== 'undefined' && state.isWorking) {
-        var fin = Date.now() + rem + Math.max(0, d.brkT - d.breakMs);
+        var fin = Date.now() + rem + (d.brkLeft != null ? d.brkLeft : Math.max(0, d.brkT - d.breakMs));
         right = '<span>' + (T.x > 0 ? 'Ekstra dahil bitiş' : 'Tahmini bitiş') + ' <b>' + clock(fin) + '</b></span>';
       }
       meta = '<span>Kalan <b>' + dur(rem) + '</b></span>' + right;
@@ -15807,6 +16662,7 @@ body.light-mode .onb-news-go { color: #fff; }
         iz.forEach(function (z) { notes.push((z.type || 'İzin') + (z.start && z.end ? ' ' + z.start + '–' + z.end : '')); });
         ex.forEach(function (z) { notes.push((z.type && z.type !== 'Diğer...' ? z.type : 'Ekstra mesai') + (z.start && z.end ? ' ' + z.start + '–' + z.end : '')); });
         if (Dd && Dd.live) notes.push('Devam ediyor');
+        if (Dd && Dd.cutMs >= 60000) notes.push('Kullanılmayan mola ' + dur(Dd.cutMs) + ' nete eklenmedi');
         if (Dd && Dd.flag) notes.push('Kayıt sorunu (hesaba katılmadı)');
         var net = Dd ? Dd.netMs : 0;
         h += '<tr' + (dt.getDay() === 0 || dt.getDay() === 6 ? ' class="we"' : '') + '><td>' + p2(dt.getDate()) + '.' + p2(dt.getMonth() + 1) + ' ' + DAYS_S[dt.getDay()] + '</td>' +
@@ -15899,7 +16755,24 @@ body.light-mode .onb-news-go { color: #fff; }
   syncLightRt();
 
   /* ════════ İLK ÇİZİM ════════ */
-  function init() { dhRowUpdate(); holRowUpdate(); calNextHol(); }
+  /* ════════ KULLANILMAYAN MOLA (V38) ════════ */
+  function brkRowUpdate() {
+    var sw = $('brk-add-sw'), sub = $('brk-add-sub'), add = !brkSkipOn(), any = false;
+    if (!sw || !sub) return;
+    for (var d = 0; d < 7; d++) { var t = _anzTargetsFor(d); if (t && t.breakMin > 0) any = true; }
+    sw.setAttribute('aria-checked', add ? 'true' : 'false');
+    sub.textContent = !any ? 'Mola hedefi girince çalışır (Hedef Saatler)' : (add ? 'Hedeften az mola yapınca artan süre çalışma sayılıyor' : 'Hedeften az mola yapınca artan süre çalışma sayılmıyor');
+  }
+  window.brkRowUpdate = brkRowUpdate;
+  window.brkAddSet = function (add) {
+    try { if (add) localStorage.removeItem('lufer_unused_break'); else localStorage.setItem('lufer_unused_break', 'skip'); } catch (e) {}
+    brkRowUpdate();
+    try { if (typeof updateSummary === 'function') updateSummary(); } catch (e) {}
+    refreshAll();
+    toast(add ? 'Kullanılmayan mola net çalışmaya ekleniyor' : 'Kullanılmayan mola net çalışmaya eklenmiyor');
+  };
+
+  function init() { dhRowUpdate(); holRowUpdate(); brkRowUpdate(); calNextHol(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
@@ -15926,6 +16799,19 @@ body.light-mode .onb-news-go { color: #fff; }
 .gd-link:focus-visible, .gd-back:focus-visible, .gd-list button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .gd-err { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: .8rem; line-height: 1.45; color: var(--red); }
 .gd-err .icon, .gd-hint .icon { flex: none; margin-top: 2px; }
+#gd-miss {
+  position: fixed; left: calc(1.5rem + 62px); right: 1rem; bottom: 1.5rem; z-index: 500; max-width: 440px; min-height: 52px;
+  display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 14px; border-radius: 16px;
+  background: var(--panel); border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--border)); box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  animation: rrFade .25s ease both;
+}
+.gd-miss-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: .8rem; line-height: 1.3; font-weight: 600; color: var(--text); }
+.gd-miss-t .icon { flex: none; font-size: 1.15rem; color: var(--amber); }
+#gd-miss button { min-height: 44px; border: 0; background: none; font: inherit; cursor: pointer; border-radius: 12px; touch-action: manipulation; }
+.gd-miss-go { padding: 0 12px; font-size: .84rem !important; font-weight: 700 !important; color: var(--amber); }
+.gd-miss-x { min-width: 40px; color: var(--muted); font-size: 1rem !important; display: grid; place-items: center; }
+#gd-miss button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { #gd-miss { animation: none; } }
 .gd-hint { margin: 0; display: flex; gap: 8px; font-size: .8rem; line-height: 1.45; color: var(--text); background: color-mix(in srgb, var(--amber) 10%, transparent); border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); border-radius: 10px; padding: 8px 10px; }
 .gd-hint .icon { color: var(--amber); }
 .gd-spin { width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; flex: none; animation: gd-spin .8s linear infinite; }
@@ -15966,7 +16852,7 @@ body.light-mode .onb-news-go { color: #fff; }
   var UP = 'https://www.googleapis.com/upload/drive/v3/files';
   var KEEP = 10, KEEP_PRE = 3;
   var META_KEY = 'lufer_gdrive', TOK_KEY = 'lufer_gd_tok';
-  var P = {"cloud":"M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Z","cloud-check":"M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Zm37.66-93.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L144,148.69l42.34-42.35A8,8,0,0,1,197.66,106.34Z","cloud-arrow-up":"M178.34,165.66,160,147.31V208a8,8,0,0,1-16,0V147.31l-18.34,18.35a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,0l32,32a8,8,0,0,1-11.32,11.32ZM160,40A88.08,88.08,0,0,0,81.29,88.68,64,64,0,1,0,72,216h40a8,8,0,0,0,0-16H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.12A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,100.8,66,8,8,0,0,0,3.2,15.34,7.9,7.9,0,0,0,3.2-.68A88,88,0,0,0,160,40Z","cloud-arrow-down":"M248,128a87.34,87.34,0,0,1-17.6,52.81,8,8,0,1,1-12.8-9.62A71.34,71.34,0,0,0,232,128a72,72,0,0,0-144,0,8,8,0,0,1-16,0,88,88,0,0,1,3.29-23.88C74.2,104,73.1,104,72,104a48,48,0,0,0,0,96H96a8,8,0,0,1,0,16H72A64,64,0,1,1,81.29,88.68,88,88,0,0,1,248,128Zm-69.66,42.34L160,188.69V128a8,8,0,0,0-16,0v60.69l-18.34-18.35a8,8,0,0,0-11.32,11.32l32,32a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z","link-break":"M198.63,57.37a32,32,0,0,0-45.19-.06L141.79,69.52a8,8,0,0,1-11.58-11l11.72-12.29a1.59,1.59,0,0,1,.13-.13,48,48,0,0,1,67.88,67.88,1.59,1.59,0,0,1-.13.13l-12.29,11.72a8,8,0,0,1-11-11.58l12.21-11.65A32,32,0,0,0,198.63,57.37ZM114.21,186.48l-11.65,12.21a32,32,0,0,1-45.25-45.25l12.21-11.65a8,8,0,0,0-11-11.58L46.19,141.93a1.59,1.59,0,0,0-.13.13,48,48,0,0,0,67.88,67.88,1.59,1.59,0,0,0,.13-.13l11.72-12.29a8,8,0,1,0-11.58-11ZM216,152H192a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16ZM40,104H64a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm120,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V192A8,8,0,0,0,160,184ZM96,72a8,8,0,0,0,8-8V40a8,8,0,0,0-16,0V64A8,8,0,0,0,96,72Z","caret-left":"M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z","caret-right":"M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z","warning":"M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z","info":"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z","download-simple":"M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"};
+  var P = {"x":"M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z","cloud":"M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Z","cloud-check":"M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Zm37.66-93.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L144,148.69l42.34-42.35A8,8,0,0,1,197.66,106.34Z","cloud-arrow-up":"M178.34,165.66,160,147.31V208a8,8,0,0,1-16,0V147.31l-18.34,18.35a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,0l32,32a8,8,0,0,1-11.32,11.32ZM160,40A88.08,88.08,0,0,0,81.29,88.68,64,64,0,1,0,72,216h40a8,8,0,0,0,0-16H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.12A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,100.8,66,8,8,0,0,0,3.2,15.34,7.9,7.9,0,0,0,3.2-.68A88,88,0,0,0,160,40Z","cloud-arrow-down":"M248,128a87.34,87.34,0,0,1-17.6,52.81,8,8,0,1,1-12.8-9.62A71.34,71.34,0,0,0,232,128a72,72,0,0,0-144,0,8,8,0,0,1-16,0,88,88,0,0,1,3.29-23.88C74.2,104,73.1,104,72,104a48,48,0,0,0,0,96H96a8,8,0,0,1,0,16H72A64,64,0,1,1,81.29,88.68,88,88,0,0,1,248,128Zm-69.66,42.34L160,188.69V128a8,8,0,0,0-16,0v60.69l-18.34-18.35a8,8,0,0,0-11.32,11.32l32,32a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z","link-break":"M198.63,57.37a32,32,0,0,0-45.19-.06L141.79,69.52a8,8,0,0,1-11.58-11l11.72-12.29a1.59,1.59,0,0,1,.13-.13,48,48,0,0,1,67.88,67.88,1.59,1.59,0,0,1-.13.13l-12.29,11.72a8,8,0,0,1-11-11.58l12.21-11.65A32,32,0,0,0,198.63,57.37ZM114.21,186.48l-11.65,12.21a32,32,0,0,1-45.25-45.25l12.21-11.65a8,8,0,0,0-11-11.58L46.19,141.93a1.59,1.59,0,0,0-.13.13,48,48,0,0,0,67.88,67.88,1.59,1.59,0,0,0,.13-.13l11.72-12.29a8,8,0,1,0-11.58-11ZM216,152H192a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16ZM40,104H64a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm120,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V192A8,8,0,0,0,160,184ZM96,72a8,8,0,0,0,8-8V40a8,8,0,0,0-16,0V64A8,8,0,0,0,96,72Z","caret-left":"M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z","caret-right":"M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z","warning":"M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z","info":"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z","download-simple":"M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"};
   var MON_S = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
   var DAYS_S = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
   var ERR = {
@@ -16197,7 +17083,7 @@ body.light-mode .onb-news-go { color: #fff; }
     return ensureTok(false).then(function (tok) {
       return upload(tok, 'day').then(function (f) {
         var now = Date.now();
-        patchMeta({ lastAt: now, lastName: f && f.name, lastAuto: GD.auto ? 1 : 0, autoErr: '' });
+        patchMeta({ lastAt: now, lastName: f && f.name, lastAuto: GD.auto ? 1 : 0, autoErr: '', autoMiss: null });
         try { localStorage.setItem('lufer_last_backup', String(now)); } catch (e) {}
         try { if (typeof unlockAchievement === 'function') unlockAchievement('yedekci'); } catch (e) {}
         listBackups(tok).then(refresh, function () {});
@@ -16213,16 +17099,17 @@ body.light-mode .onb-news-go { color: #fff; }
   function run(stage, promise, onOk, onFail, busyId) {
     GD.busy = stage; GD.busyId = busyId || ''; GD.err = '';
     refresh();
+    missBar();
     promise.then(function (v) {
       GD.busy = ''; GD.busyId = '';
-      refresh();
+      refresh(); missBar();
       if (onOk) onOk(v);
     }, function (e) {
       GD.busy = ''; GD.busyId = '';
       var msg = (e && e.message) || ERR.http;
       if (e && e.code === 'closed') msg = '';
       GD.err = msg;
-      refresh();
+      refresh(); missBar();
       if (onFail) onFail(e);
       else if (msg && !dhOpen()) toast('⚠️ ' + msg);
     });
@@ -16283,6 +17170,8 @@ body.light-mode .onb-news-go { color: #fff; }
       h += '<div class="gd-meta"><span>Son Drive yedeği</span><b>' + (m.lastAt ? whenTxt(m.lastAt) + (m.lastAuto ? ' <i>· otomatik</i>' : '') : 'Henüz yok') + '</b></div>';
       h += '<label class="lv-switch gd-auto" for="gd-auto"><span class="lv-sw-t"><b>Her gün otomatik yedekle</b><small>Günün ilk girişinde yedek Drive\'a alınır. Google penceresi bir an açılıp kapanabilir.</small></span>' +
         '<input type="checkbox" id="gd-auto"' + (m.auto !== false ? ' checked' : '') + ' onchange="gdAutoSet(this.checked)"><span class="lv-sw" aria-hidden="true"></span></label>';
+      var ms = m.auto !== false && !m.autoErr && !GD.busy ? missTxt(m) : '';
+      if (ms) h += '<p class="gd-hint" id="gd-auto-miss">' + ic('info') + '<span>' + esc(ms) + '</span></p>';
       if (m.auto !== false && m.autoErr) h += '<p class="gd-err" id="gd-auto-err">' + ic('warning') + '<span>Son otomatik yedek alınamadı: ' + esc(m.autoErr) + '</span></p>';
       var o = newestOther();
       if (o) h += '<p class="gd-hint">' + ic('info') + '<span>Drive\'da başka bir cihazdan alınmış daha dolu bir yedek var (' + esc(o.appProperties.n) + ' mesai kaydı, ' + fileDate(o) + '). Yeni telefondaysan önce <b>Geri yükle</b>\'yi kullan.</span></p>';
@@ -16376,7 +17265,7 @@ body.light-mode .onb-news-go { color: #fff; }
       clearTok();
       try { localStorage.removeItem(META_KEY); } catch (e) {}
       GD.view = 'main'; GD.list = null; GD.err = ''; GD.pending = null;
-      refresh();
+      refresh(); missBar();
       toast('Drive bağlantısı kesildi');
     }, { okText: 'Bağlantıyı kes', icon: ic('link-break') });
   };
@@ -16442,14 +17331,62 @@ body.light-mode .onb-news-go { color: #fff; }
     if (stop) a.stop = 1;
     patchMeta({ autoTry: a });
   }
+  /* V36: atlanan günlük yedek artık sessiz kalmaz. Neden m.autoMiss {d,c}'ye yazılır; o gün giriş yapılmış ama
+     yedek yoksa ekranın altında tek dokunuşluk hatırlatma (#gd-miss) çıkar. × ile o gün için kapanır (m.autoHide). */
+  var MISS = {
+    wait: 'Google giriş servisi zamanında yüklenmedi.',
+    gis: 'Google giriş servisine ulaşılamadı.',
+    tap: 'Google izni için ekrana dokunman gerekiyordu.',
+    offline: 'İnternet bağlantısı yoktu.',
+    popup: 'Tarayıcı Google penceresini engelledi.',
+    closed: 'Google penceresi tamamlanmadan kapandı.',
+    denied: 'Google izni verilmedi.'
+  };
+  function doneToday() { var m = meta(); return !!(m && m.lastAt && dayKey(new Date(m.lastAt)) === dayKey()); }
+  function missed() {
+    if (!autoOn() || doneToday() || !hasData()) return false;
+    var t = dayKey();
+    return typeof state !== 'undefined' && !!state && (state.records || []).some(function (r) { return r && r.date === t && r.type === 'giris'; });
+  }
+  function missBar() {
+    var m = meta() || {}, el = $('gd-miss');
+    var show = missed() && !GD.busy && !GD.autoWait && navigator.onLine && m.autoHide !== dayKey();
+    if (!show) { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement('div');
+    el.id = 'gd-miss'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="gd-miss-t">' + ic('cloud-arrow-up') + '<span>Bugünkü yedek alınmadı</span></span>' +
+      '<button type="button" class="gd-miss-go" onclick="gdBackupNow()">Yedekle</button>' +
+      '<button type="button" class="gd-miss-x" onclick="gdMissHide()" aria-label="Bugün için gizle">' + ic('x') + '</button>';
+    document.body.appendChild(el);
+  }
+  window.gdMissHide = function () { patchMeta({ autoHide: dayKey() }); missBar(); };
+  function miss(code) { patchMeta({ autoMiss: { d: dayKey(), c: code } }); missBar(); refresh(); }
+  function missTxt(m) {
+    if (!missed()) return '';
+    var a = m.autoMiss;
+    return 'Bugünkü otomatik yedek alınmadı' + (a && a.d === dayKey() && MISS[a.c] ? ': ' + MISS[a.c] : '.') + ' Yedekle\'ye dokunman yeterli.';
+  }
   function autoRun(gesture) {
     try {
-      if (!autoDue()) return;
+      if (!autoDue()) {
+        if (gesture && !navigator.onLine && missed()) miss('offline');
+        return;
+      }
       if (!tokValid()) {
         if (!gesture) return;
-        // Google penceresi yalnızca dokunuşun içinde ve kütüphane hazırsa açılabilir
-        if (!gisReady()) { loadGis().catch(function () {}); return; }
-        if (navigator.userActivation && !navigator.userActivation.isActive) return;   // kısayol gibi dokunuşsuz çağrı
+        // Google penceresi yalnızca dokunuşun içinde ve kütüphane hazırsa açılabilir. Kütüphane henüz inmediyse
+        // beklenir: dokunuş hâlâ geçerliyse (tarayıcılar birkaç saniye tanır) yedek kendiliğinden devam eder.
+        if (!gisReady()) {
+          if (GD.autoWait) return;
+          GD.autoWait = 1;
+          loadGis().then(function () {
+            GD.autoWait = 0;
+            if (navigator.userActivation && navigator.userActivation.isActive) autoRun(true); else miss('wait');
+          }, function () { GD.autoWait = 0; miss('gis'); });
+          return;
+        }
+        if (navigator.userActivation && !navigator.userActivation.isActive) { miss('tap'); return; }   // kısayol gibi dokunuşsuz çağrı
       }
       GD.auto = 1;
       run('backup', doBackup(), function () {
@@ -16463,7 +17400,7 @@ body.light-mode .onb-news-go { color: #fff; }
           autoMark(c === 'closed' || c === 'denied' || c === 'quota' || c === 'scope' || c === 'empty');
           if (c !== 'closed' && c !== 'denied' && c !== 'empty') patchMeta({ autoErr: (e && e.message) || ERR.http });
         }
-        refresh();
+        miss(c);
         if (c === 'quota') toast('⚠️ ' + ERR.quota);
       });
     } catch (e) { GD.auto = 0; }
@@ -16471,7 +17408,9 @@ body.light-mode .onb-news-go { color: #fff; }
   // Uygulama açılınca / öne gelince: izin geçerliyse sessizce yedekle, değilse Google kütüphanesini hazırla
   function autoWake() {
     try {
-      if (document.hidden || !autoDue()) return;
+      if (document.hidden) return;
+      missBar();
+      if (!autoDue()) return;
       if (tokValid()) autoRun(false);
       else loadGis().catch(function () {});
     } catch (e) {}
@@ -16480,8 +17419,9 @@ body.light-mode .onb-news-go { color: #fff; }
     var m = meta();
     if (!m || !m.on) return;
     patchMeta({ auto: !!on, autoErr: '' });
-    var er = $('gd-auto-err'); if (er) er.remove();
+    var er = $('gd-auto-err') || $('gd-auto-miss'); if (er) er.remove();
     toast(on ? 'Günlük otomatik yedek açıldı' : 'Günlük otomatik yedek kapatıldı');
+    missBar();
     if (on) autoWake();
   };
   ['clockIn', 'clockOut'].forEach(function (fn) {
@@ -16496,6 +17436,8 @@ body.light-mode .onb-news-go { color: #fff; }
   if (enabled()) {
     document.addEventListener('visibilitychange', autoWake);
     window.addEventListener('online', autoWake);
+    // Google kütüphanesi hemen istenir: uygulamayı açıp anında "Giriş"e dokunan da yedeğini alsın (V36)
+    try { if (!document.hidden && autoDue() && !tokValid()) loadGis().catch(function () {}); } catch (e) {}
     setTimeout(autoWake, 2500);
   }
 })();
